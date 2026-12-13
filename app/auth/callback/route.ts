@@ -16,12 +16,14 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}/`);
+    console.error("로그인 링크 확인 실패(code):", error.status, error.code, error.message);
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type,
     });
     if (!error) return NextResponse.redirect(`${origin}/`);
+    console.error("로그인 링크 확인 실패(token):", error.status, error.code, error.message);
   }
 
   return NextResponse.redirect(`${origin}/login?error=link`);

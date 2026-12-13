@@ -19,7 +19,8 @@ export async function sendLoginLink(formData: FormData) {
   });
 
   if (error) {
-    redirect("/login?error=send");
+    console.error("로그인 링크 보내기 실패:", error.status, error.code, error.message);
+    redirect(error.status === 429 ? "/login?error=limit" : "/login?error=send");
   }
   redirect("/login?sent=1");
 }

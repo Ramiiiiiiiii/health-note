@@ -4,7 +4,8 @@ import { sendLoginLink } from "./actions";
 const ERRORS: Record<string, string> = {
   email: "이메일 주소를 다시 확인해 주세요.",
   send: "메일을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",
-  link: "로그인 링크가 만료됐어요. 링크를 다시 받아 주세요.",
+  link: "로그인 링크가 안 열렸어요. 링크는 이 버튼을 누른 같은 브라우저에서 열어야 해요. 다시 받아 주세요.",
+  limit: "메일을 너무 자주 보냈어요. 잠시 뒤(최대 1시간) 다시 눌러 주세요.",
 };
 
 export default function LoginPage(props: PageProps<"/login">) {
