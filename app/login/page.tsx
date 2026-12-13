@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { sendLoginLink } from "./actions";
+import { SubmitButton } from "./submit-button";
 
 const ERRORS: Record<string, string> = {
   email: "이메일 주소를 다시 확인해 주세요.",
   send: "메일을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",
   link: "로그인 링크가 안 열렸어요. 링크는 이 버튼을 누른 같은 브라우저에서 열어야 해요. 다시 받아 주세요.",
-  limit: "메일을 너무 자주 보냈어요. 잠시 뒤(최대 1시간) 다시 눌러 주세요.",
+  limit: "메일은 1분에 한 번만 보낼 수 있어요. 이미 받은 메일이 있으면 그 메일의 링크를 눌러 주세요. 새 메일이 필요하면 1분 뒤에 한 번만 눌러 주세요.",
 };
 
 export default function LoginPage(props: PageProps<"/login">) {
@@ -49,12 +50,7 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
             placeholder="you@example.com"
             className="rounded-xl border-2 border-gray-300 p-4 text-xl"
           />
-          <button
-            type="submit"
-            className="rounded-xl bg-black p-5 text-xl font-bold text-white"
-          >
-            로그인 링크 받기
-          </button>
+          <SubmitButton />
         </form>
       )}
 
