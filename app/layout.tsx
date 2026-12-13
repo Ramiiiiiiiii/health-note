@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "나만의 MVP",
-  description: "허들링 클럽 MVP 스타터 템플릿",
+  title: "내 건강 노트",
+  description: "어르신이 혼자서도 쉽게 혈압과 약을 기록하는 앱",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

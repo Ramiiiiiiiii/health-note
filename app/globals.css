@@ -12,13 +12,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* 어르신이 보기 쉽게 항상 밝은 화면으로 둬요 (다크 모드 끔) */
 body {
   background: var(--background);
   color: var(--foreground);
