@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { period, todayRange } from "@/lib/time";
 
 // 입력 범위 (decisions 11번). 판단이 아니라 잘못 누른 숫자를 걸러 내는 용도예요.
 const RANGE = {
@@ -44,6 +45,51 @@ export async function saveBloodPressure(input: {
     source: "keypad",
   });
 
+  if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  return { ok: true };
+}
+
+// ── S3. 약 먹었어요 + 몸 상태 ──────────────────────────────
+
+/** "약 먹었어요" — 같은 날 같은 때(아침/저녁)에 이미 눌렀으면 한 번 더 만들지 않아요 (decisions 7 · 15번) */
+export async function checkMedicine(): Promise<SaveResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "다시 로그인해 주세요." };
+
+  const now = new Date();
+  const { start, end } = todayRange(now);
+  const { data: today, error: readError } = await supabase
+    .from("med_checks")
+    .select("checked_at")
+    .gte("checked_at", start.toISOString())
+    .lt("checked_at", end.toISOString());
+  if (readError) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+
+  const already = (today ?? []).some((r) => period(new Date(r.checked_at)) === period(now));
+  if (already) return { ok: true };
+
+  const { error } = await supabase.from("med_checks").insert({ user_id: user.id });
+  if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  return { ok: true };
+}
+
+const CONDITIONS = ["good", "dizzy", "uncomfortable"] as const;
+export type Condition = (typeof CONDITIONS)[number];
+
+/** 몸 상태 한 줄 — 셋 중 하나만 받아요 (decisions 16번) */
+export async function logCondition(condition: Condition): Promise<SaveResult> {
+  if (!CONDITIONS.includes(condition)) return { ok: false, message: "다시 골라 주세요." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "다시 로그인해 주세요." };
+
+  const { error } = await supabase.from("condition_logs").insert({ user_id: user.id, condition });
   if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
   return { ok: true };
 }

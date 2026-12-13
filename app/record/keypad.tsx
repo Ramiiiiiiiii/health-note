@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveBloodPressure } from "./actions";
+import { AfterSave } from "./after-save";
 
 type Step = "systolic" | "diastolic" | "pulse" | "confirm" | "saved";
 
@@ -75,18 +75,9 @@ export function Keypad() {
 
   if (step === "saved") {
     return (
-      <div className="flex flex-col gap-6">
-        <p className="rounded-2xl bg-green-50 p-6 text-center text-3xl font-bold">
-          저장했어요
-        </p>
-        <p className="text-center text-2xl">
-          {values.systolic} / {values.diastolic}
-          {values.pulse ? ` · 맥박 ${values.pulse}` : ""}
-        </p>
-        <Link href="/" className="rounded-2xl bg-black p-5 text-center text-2xl font-bold text-white">
-          처음으로
-        </Link>
-      </div>
+      <AfterSave
+        summary={`${values.systolic} / ${values.diastolic}${values.pulse ? ` · 맥박 ${values.pulse}` : ""}`}
+      />
     );
   }
 
