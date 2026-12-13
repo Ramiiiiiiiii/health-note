@@ -12,7 +12,10 @@ export async function deleteRecord(id: string): Promise<{ ok: boolean }> {
   if (!user) return { ok: false };
 
   const { error } = await supabase.from("bp_records").delete().eq("id", id);
-  if (error) return { ok: false };
+  if (error) {
+    console.error("지우기 실패:", error.code, error.message);
+    return { ok: false };
+  }
   revalidatePath("/history");
   revalidatePath("/");
   return { ok: true };

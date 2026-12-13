@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -17,6 +18,7 @@ export default function MonthlyPage(props: PageProps<"/monthly">) {
 }
 
 async function MonthlyContent({ searchParams }: PageProps<"/monthly">) {
+  await connection(); // 오늘 날짜를 쓰니까 미리 만들어 두지 말고 열 때마다 계산해요
   const params = await searchParams;
   const offset = params.m === "-1" ? -1 : 0;
 

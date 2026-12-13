@@ -45,7 +45,10 @@ export async function saveBloodPressure(input: {
     source: "keypad",
   });
 
-  if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  if (error) {
+    console.error("저장 실패:", error.code, error.message);
+    return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  }
   return { ok: true };
 }
 
@@ -66,13 +69,19 @@ export async function checkMedicine(): Promise<SaveResult> {
     .select("checked_at")
     .gte("checked_at", start.toISOString())
     .lt("checked_at", end.toISOString());
-  if (readError) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  if (readError) {
+    console.error("읽기 실패:", readError.code, readError.message);
+    return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  }
 
   const already = (today ?? []).some((r) => period(new Date(r.checked_at)) === period(now));
   if (already) return { ok: true };
 
   const { error } = await supabase.from("med_checks").insert({ user_id: user.id });
-  if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  if (error) {
+    console.error("저장 실패:", error.code, error.message);
+    return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  }
   return { ok: true };
 }
 
@@ -90,6 +99,9 @@ export async function logCondition(condition: Condition): Promise<SaveResult> {
   if (!user) return { ok: false, message: "다시 로그인해 주세요." };
 
   const { error } = await supabase.from("condition_logs").insert({ user_id: user.id, condition });
-  if (error) return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  if (error) {
+    console.error("저장 실패:", error.code, error.message);
+    return { ok: false, message: "저장하지 못했어요. 다시 눌러 주세요." };
+  }
   return { ok: true };
 }

@@ -29,7 +29,11 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
         <p className="rounded-xl bg-green-50 p-5 text-xl leading-relaxed">
           메일함을 확인해 주세요.
           <br />
-          메일 속 <b>로그인 링크</b>를 누르면 들어와요.
+          <b>방금 온 메일</b>의 로그인 링크를 <b>이 브라우저에서</b> 눌러 주세요.
+          <br />
+          <span className="text-lg text-gray-600">
+            버튼을 또 누르면 앞에 온 메일의 링크는 쓸 수 없어요.
+          </span>
         </p>
       ) : (
         <form action={sendLoginLink} className="flex flex-col gap-4">
