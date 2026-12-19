@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 import { sendLoginLink } from "./actions";
 import { SubmitButton } from "./submit-button";
+import Link from "next/link";
+import { Input } from "@/components/ui/input";
+import { buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
+import { PageHeader, Screen } from "@/components/page-header";
 
 const ERRORS: Record<string, string> = {
   email: "이메일 주소를 다시 확인해 주세요.",
@@ -23,38 +28,45 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
   const error = typeof params.error === "string" ? ERRORS[params.error] : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">내 건강 노트</h1>
+    <Screen>
+      <PageHeader title="로그인" back={false} />
 
       {sent ? (
-        <p className="rounded-xl bg-green-50 p-5 text-xl leading-relaxed">
+        <Notice tone="done" className="text-left">
           메일함을 확인해 주세요.
           <br />
           <b>방금 온 메일</b>의 로그인 링크를 <b>이 브라우저에서</b> 눌러 주세요.
           <br />
-          <span className="text-lg text-gray-600">
+          <span className="text-caption text-foreground">
             버튼을 또 누르면 앞에 온 메일의 링크는 쓸 수 없어요.
           </span>
-        </p>
+        </Notice>
       ) : (
-        <form action={sendLoginLink} className="flex flex-col gap-4">
-          <label htmlFor="email" className="text-xl font-semibold">
+        <form action={sendLoginLink} className="flex flex-col gap-md">
+          <p className="text-body">
+            이메일을 적으면 <b>로그인 링크</b>를 보내 드려요. 비밀번호는 없어요.
+          </p>
+          <label htmlFor="email" className="text-title font-bold">
             이메일
           </label>
-          <input
+          <Input
             id="email"
             name="email"
             type="email"
             required
             autoComplete="email"
-            placeholder="you@example.com"
-            className="rounded-xl border-2 border-gray-300 p-4 text-xl"
+            placeholder="예: mom@gmail.com"
+            aria-invalid={params.error === "email" ? true : undefined}
           />
           <SubmitButton />
         </form>
       )}
 
-      {error && <p className="text-lg text-red-600">{error}</p>}
-    </main>
+      {error && <Notice tone="error">{error}</Notice>}
+
+      <Link href="/welcome" className={buttonVariants({ variant: "ghost", size: "sm", className: "mt-auto" })}>
+        어떤 앱인지 먼저 보기
+      </Link>
+    </Screen>
   );
 }

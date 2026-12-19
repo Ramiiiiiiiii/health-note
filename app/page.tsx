@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
 import { kstDateKey, todayRange, weekRange } from "@/lib/time";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Screen } from "@/components/page-header";
 
 export default function Home() {
   return (
@@ -20,7 +22,7 @@ async function HomeContent() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/welcome");
 
   // 오늘(한국 0–24시) · 이번 주(월–일) 혈압 기록한 날 세기 (decisions 6 · 8 · 9번)
   const week = weekRange();
@@ -34,39 +36,47 @@ async function HomeContent() {
   const doneToday = days.has(today.key);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
-      <h1 className="text-3xl font-bold">안녕하세요</h1>
+    <Screen>
+      <header>
+        <p className="text-caption text-muted-foreground">내 건강 노트</p>
+        <h1 className="text-headline font-bold">안녕하세요</h1>
+      </header>
 
-      <section className={`rounded-2xl p-6 text-center ${doneToday ? "bg-green-50" : "bg-gray-100"}`}>
-        <p className="text-3xl font-bold">{doneToday ? "오늘 기록 ✅" : "오늘 아직이에요"}</p>
-        <p className="mt-2 text-xl">이번 주 {days.size}일 기록했어요</p>
+      <section
+        className={`flex flex-col items-center gap-sm rounded-card border-2 p-lg text-center ${
+          doneToday ? "border-transparent bg-primary-soft" : "border-border bg-surface"
+        }`}
+      >
+        <p className={`text-headline font-bold ${doneToday ? "text-primary" : ""}`}>
+          {doneToday ? "오늘 기록 ✅" : "오늘 아직이에요"}
+        </p>
+        <p className="text-body">
+          {doneToday ? "잘하셨어요! " : "아침이나 저녁에 한 번 재 볼까요? "}
+          이번 주 <b>{days.size}일</b> 기록했어요
+        </p>
       </section>
 
-      <Link
-        href="/record"
-        className="rounded-2xl bg-black p-8 text-center text-3xl font-bold text-white"
-      >
-        혈압 기록
+      <Link href="/record" className={buttonVariants({ size: "lg" })}>
+        혈압 기록하기
       </Link>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/history" className="rounded-2xl border-2 border-gray-300 p-5 text-center text-xl font-bold">
+      <div className="grid grid-cols-2 gap-md">
+        <Link href="/history" className={buttonVariants({ variant: "outline" })}>
           이번 주 기록
         </Link>
-        <Link href="/monthly" className="rounded-2xl border-2 border-gray-300 p-5 text-center text-xl font-bold">
+        <Link href="/monthly" className={buttonVariants({ variant: "outline" })}>
           월별 정리
         </Link>
       </div>
 
-      <p className="mt-auto text-center text-base text-gray-500">{user.email}</p>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="w-full rounded-xl border-2 border-gray-300 p-4 text-lg"
-        >
-          로그아웃
-        </button>
-      </form>
-    </main>
+      <footer className="mt-auto flex flex-col items-center gap-sm">
+        <p className="text-caption text-muted-foreground">{user.email}</p>
+        <form action={signOut} className="w-full">
+          <Button type="submit" variant="ghost" size="sm" className="w-full">
+            로그아웃
+          </Button>
+        </form>
+      </footer>
+    </Screen>
   );
 }

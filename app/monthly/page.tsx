@@ -1,6 +1,10 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader, Screen } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { kstDateKey, monthRange, period, shortLabel } from "@/lib/time";
@@ -70,57 +74,54 @@ async function MonthlyContent({ searchParams }: PageProps<"/monthly">) {
   const labels = byDay.map((d) => String(Number(d.day.slice(8))));
   const title = offset === 0 ? `${month.month}월 지금까지` : `${month.year}년 ${month.month}월`;
 
-  return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">월별 정리</h1>
-        <Link href="/" className="text-xl underline">처음으로</Link>
-      </div>
+  const stats = [
+    { label: "기록한 날", value: recordedDays },
+    { label: "약 체크", value: medDays },
+    { label: "몸이 안 좋은 날", value: notGoodDays },
+  ];
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link
-          href="/monthly"
-          className={`rounded-2xl p-4 text-center text-xl font-bold ${offset === 0 ? "bg-black text-white" : "border-2 border-gray-300"}`}
-        >
+  return (
+    <Screen>
+      <PageHeader title="월별 정리" />
+
+      <div className="grid grid-cols-2 gap-md">
+        <Link href="/monthly" className={buttonVariants({ variant: offset === 0 ? "default" : "outline", size: "sm" })}>
           이번 달
         </Link>
-        <Link
-          href="/monthly?m=-1"
-          className={`rounded-2xl p-4 text-center text-xl font-bold ${offset === -1 ? "bg-black text-white" : "border-2 border-gray-300"}`}
-        >
+        <Link href="/monthly?m=-1" className={buttonVariants({ variant: offset === -1 ? "default" : "outline", size: "sm" })}>
           지난달
         </Link>
       </div>
 
-      <h2 className="text-center text-4xl font-bold">{title}</h2>
+      <h2 className="text-center text-headline font-bold">{title}</h2>
 
       {records.length === 0 ? (
-        <p className="rounded-2xl bg-gray-100 p-6 text-center text-2xl">아직 기록이 없어요</p>
+        <EmptyState
+          emoji="🗓️"
+          text={offset === 0 ? "이번 달은 아직 기록이 없어요. 오늘 혈압부터 적어 볼까요?" : "이 달에는 기록이 없어요"}
+          action={offset === 0 ? { href: "/record", label: "혈압 기록하기" } : undefined}
+        />
       ) : (
         <>
-          <section className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl bg-gray-100 p-4">
-              <p className="text-lg">기록한 날</p>
-              <p className="text-4xl font-bold">{recordedDays}일</p>
-            </div>
-            <div className="rounded-2xl bg-gray-100 p-4">
-              <p className="text-lg">약 체크</p>
-              <p className="text-4xl font-bold">{medDays}일</p>
-            </div>
-            <div className="rounded-2xl bg-gray-100 p-4">
-              <p className="text-lg">몸이 안 좋은 날</p>
-              <p className="text-4xl font-bold">{notGoodDays}일</p>
-            </div>
+          <section className="grid grid-cols-3 gap-sm text-center">
+            {stats.map((st) => (
+              <div key={st.label} className="flex flex-col justify-between gap-sm rounded-card border-2 border-border bg-surface p-md">
+                <p className="text-caption text-muted-foreground">{st.label}</p>
+                <p className="text-headline font-bold tabular-nums">{st.value}일</p>
+              </div>
+            ))}
           </section>
 
-          <section className="flex flex-col gap-2">
-            <BpChart points={points} labels={labels} />
-            <ChartLegend />
-            <p className="text-center text-base text-gray-500">하루 평균 · 아래는 날짜(일)</p>
-          </section>
+          <Card>
+            <CardContent className="flex flex-col gap-sm">
+              <BpChart points={points} labels={labels} />
+              <ChartLegend />
+              <p className="text-center text-caption text-muted-foreground">하루 평균 · 아래는 날짜(일)</p>
+            </CardContent>
+          </Card>
 
-          <section className="rounded-2xl border-2 border-gray-200">
-            <div className="grid grid-cols-3 border-b-2 border-gray-200 p-3 text-lg font-bold">
+          <section className="rounded-card border-2 border-border bg-surface">
+            <div className="grid grid-cols-3 border-b-2 border-border p-md font-bold">
               <span>날짜</span>
               <span>아침</span>
               <span>저녁</span>
@@ -128,15 +129,16 @@ async function MonthlyContent({ searchParams }: PageProps<"/monthly">) {
             {byDay
               .filter((d) => d.all)
               .map((d) => (
-                <div key={d.day} className="grid grid-cols-3 border-b border-gray-100 p-3 text-xl tabular-nums last:border-0">
-                  <span className="text-lg">{shortLabel(d.day)}</span>
-                  <span>{d.morning ? `${d.morning.systolic}/${d.morning.diastolic}` : "—"}</span>
-                  <span>{d.evening ? `${d.evening.systolic}/${d.evening.diastolic}` : "—"}</span>
+                <div key={d.day} className="grid grid-cols-3 border-b-2 border-border p-md tabular-nums last:border-0">
+                  <span>{shortLabel(d.day)}</span>
+                  <b>{d.morning ? `${d.morning.systolic}/${d.morning.diastolic}` : "—"}</b>
+                  <b>{d.evening ? `${d.evening.systolic}/${d.evening.diastolic}` : "—"}</b>
                 </div>
               ))}
           </section>
+          <p className="-mt-md text-center text-caption text-muted-foreground">병원 갈 때 이 화면을 보여 주세요</p>
         </>
       )}
-    </main>
+    </Screen>
   );
 }

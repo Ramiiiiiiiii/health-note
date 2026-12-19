@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { checkMedicine, logCondition, type Condition } from "./actions";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
 
 // S3. 혈압 저장 뒤 → "약 먹었어요" → 몸 상태(건너뛰어도 됨) → "오늘 기록 끝!"
 type Step = "medicine" | "condition" | "done";
@@ -29,9 +31,13 @@ export function AfterSave({ summary }: { summary: string }) {
 
   if (step === "done") {
     return (
-      <div className="flex flex-col gap-6">
-        <p className="rounded-2xl bg-green-50 p-8 text-center text-4xl font-bold">오늘 기록 끝!</p>
-        <Link href="/" className="rounded-2xl bg-black p-5 text-center text-2xl font-bold text-white">
+      <div className="flex flex-col gap-lg">
+        <section className="flex flex-col items-center gap-sm rounded-card bg-primary-soft p-lg text-center">
+          <span aria-hidden className="text-display">🎉</span>
+          <p className="text-headline font-bold text-primary">오늘 기록 끝!</p>
+          <p className="text-body">잘하셨어요. 기록은 이번 주 · 월별에 저절로 모여요.</p>
+        </section>
+        <Link href="/" className={buttonVariants({ size: "lg" })}>
           처음으로
         </Link>
       </div>
@@ -39,50 +45,40 @@ export function AfterSave({ summary }: { summary: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="rounded-2xl bg-green-50 p-5 text-center text-2xl font-bold">
-        저장했어요 · {summary}
-      </p>
+    <div className="flex flex-col gap-md">
+      <Notice tone="done" className="text-title font-bold">
+        저장했어요 · <span className="tabular-nums">{summary}</span>
+      </Notice>
 
-      {message && <p className="text-center text-xl text-red-600">{message}</p>}
+      {message && <Notice tone="error">{message}</Notice>}
 
       {step === "medicine" ? (
         <>
-          <button
-            onClick={() => run(checkMedicine, "condition")}
-            disabled={pending}
-            className="rounded-2xl bg-black p-8 text-3xl font-bold text-white disabled:opacity-50"
-          >
+          <p className="pt-md text-center text-title font-bold">오늘 약은 드셨나요?</p>
+          <Button size="lg" onClick={() => run(checkMedicine, "condition")} disabled={pending}>
             {pending ? "저장 중…" : "💊 약 먹었어요"}
-          </button>
-          <button
-            onClick={() => setStep("condition")}
-            disabled={pending}
-            className="rounded-2xl border-2 border-gray-300 p-4 text-xl"
-          >
+          </Button>
+          <Button variant="outline" onClick={() => setStep("condition")} disabled={pending}>
             아직 안 먹었어요
-          </button>
+          </Button>
         </>
       ) : (
         <>
-          <p className="text-center text-2xl font-semibold">오늘 몸은 어떤가요?</p>
+          <p className="pt-md text-center text-title font-bold">오늘 몸은 어떤가요?</p>
           {CONDITION_BUTTONS.map((c) => (
-            <button
+            <Button
               key={c.value}
+              variant="secondary"
+              size="lg"
               onClick={() => run(() => logCondition(c.value), "done")}
               disabled={pending}
-              className="rounded-2xl bg-gray-100 p-6 text-3xl font-bold active:bg-gray-300 disabled:opacity-50"
             >
               {c.label}
-            </button>
+            </Button>
           ))}
-          <button
-            onClick={() => setStep("done")}
-            disabled={pending}
-            className="rounded-2xl border-2 border-gray-300 p-4 text-xl"
-          >
+          <Button variant="ghost" onClick={() => setStep("done")} disabled={pending}>
             건너뛰기
-          </button>
+          </Button>
         </>
       )}
     </div>

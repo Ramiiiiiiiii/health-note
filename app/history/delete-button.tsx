@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { deleteRecord } from "./actions";
+import { Button } from "@/components/ui/button";
 
-// 잘못 누를 수 있으니 한 번 더 물어봐요.
+// 잘못 누를 수 있으니 한 번 더 물어봐요. 위험색은 "네, 지워요"에만 (docs/design.md 3장)
 export function DeleteButton({ id }: { id: string }) {
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -11,15 +12,17 @@ export function DeleteButton({ id }: { id: string }) {
 
   if (!asking) {
     return (
-      <button onClick={() => setAsking(true)} className="rounded-xl border-2 border-gray-300 px-4 py-2 text-lg">
+      <Button variant="outline" size="sm" onClick={() => setAsking(true)}>
         지우기
-      </button>
+      </Button>
     );
   }
 
   return (
-    <div className="flex gap-2">
-      <button
+    <div className="flex flex-col gap-sm">
+      <Button
+        variant="destructive"
+        size="sm"
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
@@ -27,13 +30,12 @@ export function DeleteButton({ id }: { id: string }) {
             if (!r.ok) setFailed(true);
           })
         }
-        className="rounded-xl bg-red-600 px-4 py-2 text-lg font-bold text-white disabled:opacity-50"
       >
-        {pending ? "지우는 중…" : failed ? "다시 눌러 주세요" : "네, 지워요"}
-      </button>
-      <button onClick={() => setAsking(false)} className="rounded-xl border-2 border-gray-300 px-4 py-2 text-lg">
+        {pending ? "지우는 중…" : failed ? "못 지웠어요. 다시 눌러 주세요" : "네, 지워요"}
+      </Button>
+      <Button variant="outline" size="sm" onClick={() => setAsking(false)}>
         아니요
-      </button>
+      </Button>
     </div>
   );
 }

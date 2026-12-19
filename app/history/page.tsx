@@ -1,11 +1,13 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { kstDateKey, period, shortLabel, weekRange } from "@/lib/time";
 import { BpChart, ChartLegend, type ChartPoint } from "@/components/bp-chart";
 import { DeleteButton } from "./delete-button";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader, Screen } from "@/components/page-header";
 
 const CONDITION_EMOJI: Record<string, string> = { good: "😊", dizzy: "😵", uncomfortable: "🤕" };
 const WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"];
@@ -68,38 +70,40 @@ async function HistoryContent() {
     new Date(iso).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">이번 주 기록</h1>
-        <Link href="/" className="text-xl underline">처음으로</Link>
-      </div>
+    <Screen>
+      <PageHeader title="이번 주 기록" />
 
       {records.length === 0 ? (
-        <p className="rounded-2xl bg-gray-100 p-6 text-center text-2xl">이번 주는 아직 기록이 없어요</p>
+        <EmptyState
+          emoji="📝"
+          text="이번 주는 아직 기록이 없어요. 오늘 혈압부터 적어 볼까요?"
+          action={{ href: "/record", label: "혈압 기록하기" }}
+        />
       ) : (
-        <section className="flex flex-col gap-2">
-          <BpChart points={points} labels={labels} />
-          <ChartLegend />
-          <p className="text-center text-base text-gray-500">하루에 점 두 개: 왼쪽 아침 · 오른쪽 저녁</p>
-        </section>
+        <Card>
+          <CardContent className="flex flex-col gap-sm">
+            <BpChart points={points} labels={labels} />
+            <ChartLegend />
+            <p className="text-center text-caption text-muted-foreground">하루에 점 두 개: 왼쪽 아침 · 오른쪽 저녁</p>
+          </CardContent>
+        </Card>
       )}
 
-      <section className="flex flex-col divide-y divide-gray-200 rounded-2xl border-2 border-gray-200">
+      <section className="flex flex-col divide-y-2 divide-border rounded-card border-2 border-border bg-surface">
         {week.days.map((day, i) => {
           const am = points[i * 2];
           const pm = points[i * 2 + 1];
           return (
-            <div key={day} className="flex items-center justify-between gap-2 p-4 text-lg">
-              <span className="w-24 font-semibold">{shortLabel(day)}</span>
+            <div key={day} className="flex items-center justify-between gap-sm p-md">
+              <span className="w-24 shrink-0 font-bold">{shortLabel(day)}</span>
               <span className="flex-1 tabular-nums">
                 {am || pm ? (
                   <>
-                    {am ? `아침 ${am.systolic}/${am.diastolic}` : ""}
-                    {am && pm ? <br /> : null}
-                    {pm ? `저녁 ${pm.systolic}/${pm.diastolic}` : ""}
+                    {am ? <span className="block">아침 <b>{am.systolic}/{am.diastolic}</b></span> : null}
+                    {pm ? <span className="block">저녁 <b>{pm.systolic}/{pm.diastolic}</b></span> : null}
                   </>
                 ) : (
-                  <span className="text-gray-400">—</span>
+                  <span className="text-muted-foreground">기록 없음</span>
                 )}
               </span>
               <span className="text-right">
@@ -110,16 +114,18 @@ async function HistoryContent() {
           );
         })}
       </section>
+      <p className="-mt-md text-center text-caption text-muted-foreground">💊 약 먹은 날 · 😊😵🤕 몸 상태</p>
 
       {records.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-2xl font-bold">잘못 넣은 기록 지우기</h2>
+        <section className="flex flex-col gap-md">
+          <h2 className="text-title font-bold">잘못 넣은 기록 지우기</h2>
           {[...records].reverse().map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4">
-              <span className="text-lg tabular-nums">
-                {shortLabel(kstDateKey(new Date(r.measured_at)))} {time(r.measured_at)}
-                <br />
-                <b className="text-xl">{r.systolic}/{r.diastolic}</b>
+            <div key={r.id} className="flex items-center justify-between gap-md rounded-card border-2 border-border bg-surface p-md">
+              <span className="tabular-nums">
+                <span className="block text-caption text-muted-foreground">
+                  {shortLabel(kstDateKey(new Date(r.measured_at)))} {time(r.measured_at)}
+                </span>
+                <b className="text-title">{r.systolic}/{r.diastolic}</b>
                 {r.pulse ? ` · 맥박 ${r.pulse}` : ""}
               </span>
               <DeleteButton id={r.id} />
@@ -127,6 +133,6 @@ async function HistoryContent() {
           ))}
         </section>
       )}
-    </main>
+    </Screen>
   );
 }

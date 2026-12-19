@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { saveBloodPressure } from "./actions";
 import { AfterSave } from "./after-save";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
 
 type Step = "systolic" | "diastolic" | "pulse" | "confirm" | "saved";
 
@@ -11,6 +13,10 @@ const LABEL: Record<"systolic" | "diastolic" | "pulse", string> = {
   diastolic: "아래 숫자",
   pulse: "맥박",
 };
+
+// 받침에 맞는 조사 (맥박을 · 위 숫자를)
+const OBJ: Record<keyof typeof LABEL, string> = { systolic: "위 숫자를", diastolic: "아래 숫자를", pulse: "맥박을" };
+const SUBJ: Record<keyof typeof LABEL, string> = { systolic: "위 숫자가", diastolic: "아래 숫자가", pulse: "맥박이" };
 
 const RANGE = {
   systolic: [60, 260],
@@ -39,7 +45,7 @@ export function Keypad() {
     const n = Number(value);
     const [min, max] = RANGE[step];
     if (!value || n < min || n > max) {
-      setMessage("숫자를 다시 확인해 주세요.");
+      setMessage(`${SUBJ[step]} 너무 크거나 작아요. 혈압계 숫자를 다시 보고 눌러 주세요.`);
       return;
     }
     setValues((s) => ({ ...s, [step]: n }));
@@ -83,74 +89,73 @@ export function Keypad() {
 
   if (step === "confirm") {
     return (
-      <div className="flex flex-col gap-6">
-        <p className="text-center text-xl text-gray-600">이 숫자가 맞나요?</p>
-        <p className="text-center text-6xl font-bold tabular-nums">
-          {values.systolic} / {values.diastolic}
-        </p>
-        {values.pulse ? (
-          <p className="text-center text-3xl tabular-nums">맥박 {values.pulse}</p>
-        ) : null}
-        {message && <p className="text-center text-xl text-red-600">{message}</p>}
-        <button
-          onClick={save}
-          disabled={pending}
-          className="rounded-2xl bg-black p-6 text-3xl font-bold text-white disabled:opacity-50"
-        >
-          {pending ? "저장 중…" : "저장"}
-        </button>
-        <button onClick={restart} className="rounded-2xl border-2 border-gray-300 p-4 text-xl">
-          다시 입력
-        </button>
+      <div className="flex flex-col gap-lg">
+        <p className="text-center text-title">이 숫자가 맞나요?</p>
+        <div className="flex flex-col items-center gap-sm rounded-card border-2 border-border bg-surface p-lg">
+          <p className="text-display font-bold tabular-nums">
+            {values.systolic} / {values.diastolic}
+          </p>
+          <p className="text-caption text-muted-foreground">위 숫자 / 아래 숫자</p>
+          {values.pulse ? <p className="text-title tabular-nums">맥박 {values.pulse}</p> : null}
+        </div>
+        {message && <Notice tone="error">{message}</Notice>}
+        <Button size="lg" onClick={save} disabled={pending}>
+          {pending ? "저장 중…" : "저장하기"}
+        </Button>
+        <Button variant="outline" onClick={restart}>
+          처음부터 다시 입력
+        </Button>
       </div>
     );
   }
 
+  const done = (["systolic", "diastolic", "pulse"] as const).indexOf(step);
+
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-center text-2xl font-semibold">{LABEL[step]}</p>
+    <div className="flex flex-col gap-md">
+      <ol aria-label="입력 순서" className="flex justify-center gap-sm text-caption">
+        {(["systolic", "diastolic", "pulse"] as const).map((k, i) => (
+          <li
+            key={k}
+            className={`rounded-button px-md py-sm ${
+              i === done ? "bg-primary font-bold text-primary-foreground" : i < done ? "bg-primary-soft text-primary" : "text-muted-foreground"
+            }`}
+          >
+            {i < done ? `${values[k]} ✓` : LABEL[k]}
+          </li>
+        ))}
+      </ol>
+
+      <p className="text-center text-title font-bold">{OBJ[step]} 눌러 주세요</p>
       <p
         aria-live="polite"
-        className="h-24 rounded-2xl border-2 border-gray-300 text-center text-7xl leading-[6rem] font-bold tabular-nums"
+        className="flex h-24 items-center justify-center rounded-card border-2 border-primary bg-surface text-display font-bold tabular-nums"
       >
-        {value}
+        {value || <span className="text-muted-foreground">—</span>}
       </p>
-      {message && <p className="text-center text-xl text-red-600">{message}</p>}
+      {message && <Notice tone="error">{message}</Notice>}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-sm">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-          <button
-            key={d}
-            onClick={() => press(d)}
-            className="rounded-2xl bg-gray-100 py-5 text-4xl font-bold active:bg-gray-300"
-          >
+          <Button key={d} variant="secondary" size="key" onClick={() => press(d)}>
             {d}
-          </button>
+          </Button>
         ))}
-        <button
-          onClick={() => setValue((v) => v.slice(0, -1))}
-          className="rounded-2xl bg-gray-100 py-5 text-2xl active:bg-gray-300"
-        >
+        <Button variant="outline" size="key" className="text-body" onClick={() => setValue((v) => v.slice(0, -1))}>
           지우기
-        </button>
-        <button
-          onClick={() => press("0")}
-          className="rounded-2xl bg-gray-100 py-5 text-4xl font-bold active:bg-gray-300"
-        >
+        </Button>
+        <Button variant="secondary" size="key" onClick={() => press("0")}>
           0
-        </button>
-        <button
-          onClick={next}
-          className="rounded-2xl bg-black py-5 text-2xl font-bold text-white"
-        >
+        </Button>
+        <Button size="key" className="text-title" onClick={next}>
           다음
-        </button>
+        </Button>
       </div>
 
       {step === "pulse" && (
-        <button onClick={skipPulse} className="rounded-2xl border-2 border-gray-300 p-4 text-xl">
-          맥박 건너뛰기
-        </button>
+        <Button variant="outline" onClick={skipPulse}>
+          맥박은 건너뛰기
+        </Button>
       )}
     </div>
   );
