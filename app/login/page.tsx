@@ -10,7 +10,7 @@ import { PageHeader, Screen } from "@/components/page-header";
 const ERRORS: Record<string, string> = {
   email: "이메일 주소를 다시 확인해 주세요.",
   send: "메일을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.",
-  link: "로그인 링크가 안 열렸어요. 링크는 이 버튼을 누른 같은 브라우저에서 열어야 해요. 다시 받아 주세요.",
+  link: "로그인 링크가 오래됐거나 이미 쓰였어요. 다시 받아서 가장 최근 메일의 링크를 눌러 주세요.",
   limit: "메일은 1분에 한 번만 보낼 수 있어요. 이미 받은 메일이 있으면 그 메일의 링크를 눌러 주세요. 새 메일이 필요하면 1분 뒤에 한 번만 눌러 주세요.",
 };
 
@@ -35,10 +35,10 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
         <Notice tone="done" className="text-left">
           메일함을 확인해 주세요.
           <br />
-          <b>방금 온 메일</b>의 로그인 링크를 <b>이 브라우저에서</b> 눌러 주세요.
+          <b>방금 온 메일</b>의 로그인 링크를 눌러 주세요.
           <br />
           <span className="text-caption text-foreground">
-            버튼을 또 누르면 앞에 온 메일의 링크는 쓸 수 없어요.
+            버튼을 또 누르면 앞에 온 메일의 링크는 쓸 수 없어요. 링크가 열린 브라우저에서 로그인돼요.
           </span>
         </Notice>
       ) : (
