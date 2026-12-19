@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // 모든 화면 요청 전에 서버에서 실행돼요.
 // 1) 로그인 정보를 새로 고치고 2) 로그인 안 한 사람은 /welcome 또는 /login으로 보내요.
-const PUBLIC_PATHS = ["/login", "/auth", "/welcome"];
+// /api/remind는 예약 작업이 부르는 주소 (안에서 비밀 문장으로 확인), sw.js · manifest는 알림 · 홈 화면용 파일
+const PUBLIC_PATHS = ["/login", "/auth", "/welcome", "/api/remind", "/sw.js", "/manifest.webmanifest"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

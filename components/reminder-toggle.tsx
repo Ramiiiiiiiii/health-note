@@ -1,0 +1,133 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
+import { removeSubscription, saveSubscription, sendTestPush } from "@/app/reminder/actions";
+
+// 매일 아침 10시 알림 켜기 · 끄기 · 시험 (이 휴대폰 기준)
+type State = "loading" | "unsupported" | "blocked" | "off" | "on";
+
+function toKey(base64: string) {
+  const pad = "=".repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+}
+
+async function registration() {
+  return navigator.serviceWorker.register("/sw.js");
+}
+
+export function ReminderToggle() {
+  const [state, setState] = useState<State>("loading");
+  const [message, setMessage] = useState<{ tone: "error" | "done"; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    (async () => {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        setState("unsupported");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        setState("blocked");
+        return;
+      }
+      const reg = await registration();
+      const sub = await reg.pushManager.getSubscription();
+      setState(sub && Notification.permission === "granted" ? "on" : "off");
+    })().catch(() => setState("unsupported"));
+  }, []);
+
+  function turnOn() {
+    setMessage(null);
+    startTransition(async () => {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setState(permission === "denied" ? "blocked" : "off");
+        return;
+      }
+      const reg = await registration();
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: toKey(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
+        }));
+      const json = sub.toJSON();
+      const r = await saveSubscription({
+        endpoint: sub.endpoint,
+        p256dh: json.keys!.p256dh,
+        auth: json.keys!.auth,
+      });
+      if (r.ok) {
+        setState("on");
+        setMessage({ tone: "done", text: "알림을 켰어요. 매일 아침 10시에 알려 드릴게요." });
+      } else setMessage({ tone: "error", text: r.message });
+    });
+  }
+
+  function turnOff() {
+    setMessage(null);
+    startTransition(async () => {
+      const reg = await registration();
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await removeSubscription(sub.endpoint);
+        await sub.unsubscribe();
+      }
+      setState("off");
+      setMessage({ tone: "done", text: "알림을 껐어요." });
+    });
+  }
+
+  function test() {
+    setMessage(null);
+    startTransition(async () => {
+      const sub = await (await registration()).pushManager.getSubscription();
+      const r = sub ? await sendTestPush(sub.endpoint) : { ok: false as const, message: "먼저 알림을 켜 주세요." };
+      setMessage(r.ok ? { tone: "done", text: "알림을 보냈어요. 휴대폰 위쪽을 확인해 보세요." } : { tone: "error", text: r.message });
+    });
+  }
+
+  if (state === "loading") return null;
+
+  return (
+    <section className="flex flex-col gap-md rounded-card border-2 border-border bg-surface p-md">
+      <div className="flex items-center justify-between gap-md">
+        <div>
+          <p className="text-title font-bold">⏰ 매일 아침 10시 알림</p>
+          <p className="text-caption text-muted-foreground">
+            {state === "on" ? "켜져 있어요 · 오늘 기록했으면 안 울려요" : "혈압 잴 시간을 알려 드려요"}
+          </p>
+        </div>
+      </div>
+
+      {state === "unsupported" && (
+        <Notice tone="info">이 브라우저에서는 알림을 받을 수 없어요. 휴대폰의 Chrome이나 삼성 인터넷으로 열어 주세요.</Notice>
+      )}
+      {state === "blocked" && (
+        <Notice tone="error">
+          알림이 막혀 있어요. 주소창 왼쪽 자물쇠 → 권한 → 알림을 &lsquo;허용&rsquo;으로 바꾼 뒤 다시 열어 주세요.
+        </Notice>
+      )}
+      {state === "off" && (
+        <Button variant="outline" onClick={turnOn} disabled={pending}>
+          {pending ? "켜는 중…" : "알림 켜기"}
+        </Button>
+      )}
+      {state === "on" && (
+        <div className="grid grid-cols-2 gap-sm">
+          <Button variant="outline" size="sm" onClick={test} disabled={pending}>
+            {pending ? "보내는 중…" : "지금 시험해 보기"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={turnOff} disabled={pending}>
+            알림 끄기
+          </Button>
+        </div>
+      )}
+
+      {message && <Notice tone={message.tone}>{message.text}</Notice>}
+    </section>
+  );
+}

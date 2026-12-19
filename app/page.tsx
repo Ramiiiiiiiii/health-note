@@ -7,6 +7,7 @@ import { signOut } from "./login/actions";
 import { kstDateKey, todayRange, weekRange } from "@/lib/time";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Screen } from "@/components/page-header";
+import { ReminderToggle } from "@/components/reminder-toggle";
 
 export default function Home() {
   return (
@@ -68,6 +69,8 @@ async function HomeContent() {
           월별 정리
         </Link>
       </div>
+
+      <ReminderToggle />
 
       <footer className="mt-auto flex flex-col items-center gap-sm">
         <p className="text-caption text-muted-foreground">{user.email}</p>
