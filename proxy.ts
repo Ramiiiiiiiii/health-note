@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // 모든 화면 요청 전에 서버에서 실행돼요.
-// 1) 로그인 정보를 새로 고치고 2) 로그인 안 한 사람은 /login으로 보내요.
-const PUBLIC_PATHS = ["/login", "/auth"];
+// 1) 로그인 정보를 새로 고치고 2) 로그인 안 한 사람은 /welcome 또는 /login으로 보내요.
+const PUBLIC_PATHS = ["/login", "/auth", "/welcome"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -39,7 +39,8 @@ export async function proxy(request: NextRequest) {
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // 첫 화면으로 들어오면 소개(랜딩)를, 다른 화면이면 로그인을 보여 줘요.
+    url.pathname = request.nextUrl.pathname === "/" ? "/welcome" : "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
