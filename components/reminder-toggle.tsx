@@ -24,6 +24,8 @@ export function ReminderToggle() {
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
+    // 어떤 휴대폰 브라우저(카톡 안 브라우저 등)는 확인이 끝나지 않아요. 5초 넘으면 "여기선 안 돼요"로 안내해요.
+    const timer = setTimeout(() => setState((s) => (s === "loading" ? "unsupported" : s)), 5000);
     (async () => {
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         setState("unsupported");
@@ -36,7 +38,10 @@ export function ReminderToggle() {
       const reg = await registration();
       const sub = await reg.pushManager.getSubscription();
       setState(sub && Notification.permission === "granted" ? "on" : "off");
-    })().catch(() => setState("unsupported"));
+    })()
+      .catch(() => setState("unsupported"))
+      .finally(() => clearTimeout(timer));
+    return () => clearTimeout(timer);
   }, []);
 
   function turnOn() {
@@ -90,21 +95,26 @@ export function ReminderToggle() {
     });
   }
 
-  if (state === "loading") return null;
-
   return (
     <section className="flex flex-col gap-md rounded-card border-2 border-border bg-surface p-md">
       <div className="flex items-center justify-between gap-md">
         <div>
           <p className="text-title font-bold">⏰ 매일 아침 10시 알림</p>
           <p className="text-caption text-muted-foreground">
-            {state === "on" ? "켜져 있어요 · 오늘 기록했으면 안 울려요" : "혈압 잴 시간을 알려 드려요"}
+            {state === "loading"
+              ? "알림을 받을 수 있는지 확인하고 있어요…"
+              : state === "on"
+                ? "켜져 있어요 · 오늘 기록했으면 안 울려요"
+                : "혈압 잴 시간을 알려 드려요"}
           </p>
         </div>
       </div>
 
       {state === "unsupported" && (
-        <Notice tone="info">이 브라우저에서는 알림을 받을 수 없어요. 휴대폰의 Chrome이나 삼성 인터넷으로 열어 주세요.</Notice>
+        <Notice tone="info">
+          이 화면에서는 알림을 켤 수 없어요. 카카오톡 · 문자에서 연 화면이라면, 오른쪽 위 메뉴(⋮)에서 &lsquo;다른 브라우저로 열기&rsquo;를 눌러
+          <b> Chrome</b>이나 <b>삼성 인터넷</b>으로 열어 주세요.
+        </Notice>
       )}
       {state === "blocked" && (
         <Notice tone="error">
