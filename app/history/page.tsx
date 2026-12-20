@@ -8,7 +8,7 @@ import { DeleteButton } from "./delete-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, Screen } from "@/components/page-header";
-import { NotebookPen, Pill } from "lucide-react";
+import { Camera, NotebookPen, Pill } from "lucide-react";
 
 const CONDITION_LABEL: Record<string, string> = { good: "괜찮음", dizzy: "어지러움", uncomfortable: "불편함" };
 const WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"];
@@ -33,7 +33,7 @@ async function HistoryContent() {
   const week = weekRange();
   const range = [week.start.toISOString(), week.end.toISOString()] as const;
   const [bp, meds, conditions] = await Promise.all([
-    supabase.from("bp_records").select("id, systolic, diastolic, pulse, measured_at")
+    supabase.from("bp_records").select("id, systolic, diastolic, pulse, measured_at, photo_path")
       .gte("measured_at", range[0]).lt("measured_at", range[1]).order("measured_at"),
     supabase.from("med_checks").select("checked_at")
       .gte("checked_at", range[0]).lt("checked_at", range[1]),
@@ -65,6 +65,14 @@ async function HistoryContent() {
   for (const c of conditions.data ?? []) {
     const k = kstDateKey(new Date(c.logged_at));
     condDays.set(k, [...(condDays.get(k) ?? []), CONDITION_LABEL[c.condition] ?? ""]);
+  }
+
+  // 사진이 있는 기록은 본인만 10분 동안 열 수 있는 주소를 만들어요 (S9, PRD 원칙 5)
+  const paths = records.map((r) => r.photo_path).filter((p): p is string => !!p);
+  const photoUrls = new Map<string, string>();
+  if (paths.length > 0) {
+    const { data } = await supabase.storage.from("bp-photos").createSignedUrls(paths, 600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) photoUrls.set(d.path, d.signedUrl);
   }
 
   const time = (iso: string) =>
@@ -136,6 +144,17 @@ async function HistoryContent() {
                 </span>
                 <b className="text-title">{r.systolic}/{r.diastolic}</b>
                 {r.pulse ? ` · 맥박 ${r.pulse}` : ""}
+                {r.photo_path && photoUrls.get(r.photo_path) && (
+                  <a
+                    href={photoUrls.get(r.photo_path)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 flex min-h-tap w-fit items-center gap-1 text-body font-semibold text-primary-strong"
+                  >
+                    <Camera aria-hidden className="size-5" strokeWidth={2.2} />
+                    사진 보기
+                  </a>
+                )}
               </span>
               <DeleteButton id={r.id} />
             </div>
