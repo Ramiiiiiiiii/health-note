@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { createClient } from "@/lib/supabase/server";
 import { sendPush } from "@/lib/push";
 import { DEFAULT_REMIND_TIME, REMIND_TIME_RE as TIME_RE, formatRemindTime as formatTime } from "@/lib/remind-time";
@@ -26,6 +28,7 @@ export async function setReminderTime(endpoint: string, time: string): Promise<R
     console.error("알림 시간 바꾸기 실패:", error?.code, error?.message);
     return { ok: false, message: "시간을 바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -44,6 +47,7 @@ export async function saveSubscription(
     console.error("알림 구독 저장 실패:", error.code, error.message);
     return { ok: false, message: "알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -54,6 +58,7 @@ export async function removeSubscription(endpoint: string): Promise<Result> {
     console.error("알림 구독 지우기 실패:", error.code, error.message);
     return { ok: false, message: "알림을 끄지 못했어요. 잠시 뒤 다시 눌러 주세요." };
   }
+  revalidatePath("/");
   return { ok: true };
 }
 

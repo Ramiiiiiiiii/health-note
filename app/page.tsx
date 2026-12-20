@@ -1,8 +1,9 @@
+import { formatRemindTime } from "@/lib/remind-time";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, CalendarDays, Check, ChartLine } from "lucide-react";
+import { Bell, BellOff, CalendarDays, Check, ChartLine } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, kstDateKey, kstHour, period, todayRange, weekRange } from "@/lib/time";
 import { buttonVariants } from "@/components/ui/button";
@@ -74,6 +75,7 @@ async function HomeContent() {
   const doneToday = days.has(today.key);
   const tookMedToday = (medToday ?? []).length > 0;
   const remindOn = Boolean(subs?.[0]);
+  const remindAt = remindOn ? formatRemindTime(String(subs![0].remind_time).slice(0, 5)) : null;
 
   // 카카오로 들어오면 이메일이 없어서 카카오 닉네임을 보여 줘요.
   const meta = user.user_metadata ?? {};
@@ -147,7 +149,7 @@ async function HomeContent() {
       <nav className="grid grid-cols-3 gap-sm" aria-label="메뉴">
         <MenuTile href="/history" icon={ChartLine} label="이번 주" />
         <MenuTile href="/monthly" icon={CalendarDays} tint="green" label="월별" />
-        <MenuTile href="/reminder" icon={Bell} tint="orange" label={remindOn ? "알림 켜짐" : "알림"} />
+        <MenuTile href="/reminder" icon={remindOn ? Bell : BellOff} tint="orange" label={remindOn ? "알림 켜짐" : "알림 꺼짐"} sub={remindAt ?? "눌러서 켜기"} />
       </nav>
 
       <BottomCTA>

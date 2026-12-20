@@ -48,11 +48,14 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 }
 
 // 작은 메뉴 칸 (아이콘 + 이름). 홈에서 셋을 나란히 놓아 한 화면에 들어오게 해요.
-export function MenuTile({ href, icon, tint, label }: { href: string; icon: LucideIcon; tint?: keyof typeof TINT; label: string }) {
+export function MenuTile({ href, icon, tint, label, sub }: { href: string; icon: LucideIcon; tint?: keyof typeof TINT; label: string; sub?: string }) {
   return (
     <Link href={href} className="flex flex-col items-center gap-sm rounded-card bg-surface px-sm py-md active:bg-muted">
       <IconTile icon={icon} tint={tint} />
-      <span className="text-body font-semibold">{label}</span>
+      <span className="flex flex-col items-center leading-tight">
+        <span className="text-body font-semibold">{label}</span>
+        {sub && <span className="mt-1 text-caption whitespace-nowrap text-muted-foreground">{sub}</span>}
+      </span>
     </Link>
   );
 }
