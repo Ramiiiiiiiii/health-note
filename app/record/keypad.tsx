@@ -5,6 +5,7 @@ import { saveBloodPressure } from "./actions";
 import { AfterSave } from "./after-save";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
+import { Delete } from "lucide-react";
 
 type Step = "systolic" | "diastolic" | "pulse" | "confirm" | "saved";
 
@@ -89,20 +90,20 @@ export function Keypad() {
 
   if (step === "confirm") {
     return (
-      <div className="flex flex-col gap-lg">
-        <p className="text-center text-title">이 숫자가 맞나요?</p>
-        <div className="flex flex-col items-center gap-sm rounded-card border-2 border-border bg-surface p-lg">
+      <div className="flex flex-col gap-md">
+        <p className="px-sm text-title font-bold">이 숫자가 맞나요?</p>
+        <div className="flex flex-col gap-1 rounded-card bg-surface p-lg">
+          <p className="text-caption text-muted-foreground">위 숫자 / 아래 숫자</p>
           <p className="text-display font-bold tabular-nums">
             {values.systolic} / {values.diastolic}
           </p>
-          <p className="text-caption text-muted-foreground">위 숫자 / 아래 숫자</p>
-          {values.pulse ? <p className="text-title tabular-nums">맥박 {values.pulse}</p> : null}
+          {values.pulse ? <p className="text-title text-muted-foreground tabular-nums">맥박 {values.pulse}</p> : null}
         </div>
         {message && <Notice tone="error">{message}</Notice>}
-        <Button size="lg" onClick={save} disabled={pending}>
+        <Button className="mt-md" onClick={save} disabled={pending}>
           {pending ? "저장 중…" : "저장하기"}
         </Button>
-        <Button variant="outline" onClick={restart}>
+        <Button variant="ghost" className="bg-muted text-foreground" onClick={restart}>
           처음부터 다시 입력
         </Button>
       </div>
@@ -113,25 +114,24 @@ export function Keypad() {
 
   return (
     <div className="flex flex-col gap-md">
-      <ol aria-label="입력 순서" className="flex justify-center gap-sm text-caption">
+      {/* 순서: 위 숫자 → 아래 숫자 → 맥박. 지나온 칸엔 넣은 숫자를 보여 줘요 */}
+      <ol aria-label="입력 순서" className="grid grid-cols-3 gap-sm px-sm">
         {(["systolic", "diastolic", "pulse"] as const).map((k, i) => (
-          <li
-            key={k}
-            className={`rounded-button px-md py-sm ${
-              i === done ? "bg-primary font-bold text-primary-foreground" : i < done ? "bg-primary-soft text-primary-strong" : "text-muted-foreground"
-            }`}
-          >
-            {i < done ? `${values[k]} ✓` : LABEL[k]}
+          <li key={k} className="flex flex-col gap-1.5">
+            <span className={`h-1.5 rounded-full ${i <= done ? "bg-primary" : "bg-muted"}`} />
+            <span className={`text-caption ${i === done ? "font-bold text-primary-strong" : "text-muted-foreground"}`}>
+              {i < done ? `${LABEL[k]} ${values[k]}` : LABEL[k]}
+            </span>
           </li>
         ))}
       </ol>
 
-      <p className="text-center text-title font-bold">{OBJ[step]} 눌러 주세요</p>
+      <p className="px-sm pt-sm text-title font-bold">{OBJ[step]} 눌러 주세요</p>
       <p
         aria-live="polite"
-        className="flex h-24 items-center justify-center rounded-card border-2 border-primary bg-surface text-display font-bold tabular-nums"
+        className={`flex h-28 items-center justify-center rounded-card bg-surface text-display font-bold tabular-nums ring-inset ${value ? "ring-[3px] ring-primary" : ""}`}
       >
-        {value || <span className="text-muted-foreground">—</span>}
+        {value || <span className="text-muted-foreground/50">0</span>}
       </p>
       {message && <Notice tone="error">{message}</Notice>}
 
@@ -141,7 +141,8 @@ export function Keypad() {
             {d}
           </Button>
         ))}
-        <Button variant="outline" size="key" className="text-body" onClick={() => setValue((v) => v.slice(0, -1))}>
+        <Button variant="ghost" size="key" className="bg-muted text-body text-foreground" onClick={() => setValue((v) => v.slice(0, -1))}>
+          <Delete aria-hidden className="size-7" strokeWidth={2.2} />
           지우기
         </Button>
         <Button variant="secondary" size="key" onClick={() => press("0")}>
@@ -153,7 +154,7 @@ export function Keypad() {
       </div>
 
       {step === "pulse" && (
-        <Button variant="outline" onClick={skipPulse}>
+        <Button variant="ghost" className="bg-muted text-foreground" onClick={skipPulse}>
           맥박은 건너뛰기
         </Button>
       )}

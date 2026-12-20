@@ -5,14 +5,15 @@ import { useState, useTransition } from "react";
 import { checkMedicine, logCondition, type Condition } from "./actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
+import { Annoyed, Frown, PartyPopper, Pill, Smile, type LucideIcon } from "lucide-react";
 
 // S3. 혈압 저장 뒤 → "약 먹었어요" → 몸 상태(건너뛰어도 됨) → "오늘 기록 끝!"
 type Step = "medicine" | "condition" | "done";
 
-const CONDITION_BUTTONS: { value: Condition; label: string }[] = [
-  { value: "good", label: "😊 괜찮음" },
-  { value: "dizzy", label: "😵 어지러움" },
-  { value: "uncomfortable", label: "🤕 불편함" },
+const CONDITION_BUTTONS: { value: Condition; label: string; icon: LucideIcon }[] = [
+  { value: "good", label: "괜찮아요", icon: Smile },
+  { value: "dizzy", label: "어지러워요", icon: Frown },
+  { value: "uncomfortable", label: "불편해요", icon: Annoyed },
 ];
 
 export function AfterSave({ summary }: { summary: string }) {
@@ -32,12 +33,18 @@ export function AfterSave({ summary }: { summary: string }) {
   if (step === "done") {
     return (
       <div className="flex flex-col gap-lg">
-        <section className="flex flex-col items-center gap-sm rounded-card bg-primary-soft p-lg text-center">
-          <span aria-hidden className="text-display">🎉</span>
-          <p className="text-headline font-bold text-primary-strong">오늘 기록 끝!</p>
-          <p className="text-body">잘하셨어요. 기록은 이번 주 · 월별에 저절로 모여요.</p>
+        <section className="flex flex-col gap-md px-sm pt-xl">
+          <span className="grid size-16 place-items-center rounded-full bg-primary-soft text-primary-strong">
+            <PartyPopper aria-hidden className="size-8" strokeWidth={2.2} />
+          </span>
+          <p className="text-headline font-bold">
+            오늘 기록 끝!
+            <br />
+            잘하셨어요
+          </p>
+          <p className="text-body text-muted-foreground">기록은 이번 주 · 월별에 저절로 모여요.</p>
         </section>
-        <Link href="/" className={buttonVariants({ size: "lg" })}>
+        <Link href="/" className={buttonVariants({ className: "mt-lg" })}>
           처음으로
         </Link>
       </div>
@@ -46,7 +53,7 @@ export function AfterSave({ summary }: { summary: string }) {
 
   return (
     <div className="flex flex-col gap-md">
-      <Notice tone="done" className="text-title font-bold">
+      <Notice tone="done" className="font-semibold">
         저장했어요 · <span className="tabular-nums">{summary}</span>
       </Notice>
 
@@ -54,25 +61,27 @@ export function AfterSave({ summary }: { summary: string }) {
 
       {step === "medicine" ? (
         <>
-          <p className="pt-md text-center text-title font-bold">오늘 약은 드셨나요?</p>
-          <Button size="lg" onClick={() => run(checkMedicine, "condition")} disabled={pending}>
-            {pending ? "저장 중…" : "💊 약 먹었어요"}
+          <p className="px-sm pt-lg text-headline font-bold">오늘 약은 드셨나요?</p>
+          <Button className="mt-md" onClick={() => run(checkMedicine, "condition")} disabled={pending}>
+            <Pill aria-hidden className="size-7" strokeWidth={2.2} />
+            {pending ? "저장 중…" : "네, 먹었어요"}
           </Button>
-          <Button variant="outline" onClick={() => setStep("condition")} disabled={pending}>
+          <Button variant="ghost" className="bg-muted text-foreground" onClick={() => setStep("condition")} disabled={pending}>
             아직 안 먹었어요
           </Button>
         </>
       ) : (
         <>
-          <p className="pt-md text-center text-title font-bold">오늘 몸은 어떤가요?</p>
+          <p className="px-sm pt-lg text-headline font-bold">오늘 몸은 어떤가요?</p>
           {CONDITION_BUTTONS.map((c) => (
             <Button
               key={c.value}
               variant="secondary"
-              size="lg"
+              className="justify-start gap-md px-lg"
               onClick={() => run(() => logCondition(c.value), "done")}
               disabled={pending}
             >
+              <c.icon aria-hidden className="size-8 text-primary-strong" strokeWidth={2} />
               {c.label}
             </Button>
           ))}

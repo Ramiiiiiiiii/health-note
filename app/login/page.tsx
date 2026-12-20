@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
+import { MessageCircle } from "lucide-react";
 import { PageHeader, Screen } from "@/components/page-header";
 
 const ERRORS: Record<string, string> = {
@@ -30,23 +31,23 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
 
   return (
     <Screen>
-      <PageHeader title="로그인" back={false} />
+      <PageHeader title="카카오로 바로 시작해요" sub="카카오톡 계정으로 들어가요. 비밀번호는 없어요." back={false} />
 
-      <form action={signInWithKakao}>
+      <form action={signInWithKakao} className="pt-sm">
         <button
           type="submit"
-          className="flex min-h-24 w-full items-center justify-center gap-sm rounded-card bg-kakao text-headline font-bold text-kakao-foreground active:opacity-85"
+          className="flex min-h-[68px] w-full items-center justify-center gap-sm rounded-button bg-kakao text-title font-semibold text-kakao-foreground active:opacity-85"
         >
-          <span aria-hidden>💬</span> 카카오로 시작하기
+          <MessageCircle aria-hidden className="size-7 fill-current" strokeWidth={0} />
+          카카오로 시작하기
         </button>
       </form>
-      <p className="-mt-sm text-center text-caption text-muted-foreground">카카오톡 계정으로 바로 들어가요. 비밀번호는 없어요.</p>
 
-      <details className="rounded-card border-2 border-border bg-surface p-md" open={sent || params.error === "email" || params.error === "limit" || params.error === "send"}>
-        <summary className="cursor-pointer text-body font-bold">카카오가 없으면: 이메일로 로그인</summary>
+      <details className="rounded-card bg-surface p-lg" open={sent || params.error === "email" || params.error === "limit" || params.error === "send"}>
+        <summary className="cursor-pointer text-body font-semibold">카카오가 없으면: 이메일로 로그인</summary>
         <div className="mt-md flex flex-col gap-md">
           {sent ? (
-            <Notice tone="done" className="text-left">
+            <Notice tone="done">
               메일함을 확인해 주세요.
               <br />
               <b>방금 온 메일</b>의 로그인 링크를 눌러 주세요.
@@ -60,7 +61,7 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
               <p className="text-body">
                 이메일을 적으면 <b>로그인 링크</b>를 보내 드려요. 비밀번호는 없어요.
               </p>
-              <label htmlFor="email" className="text-title font-bold">
+              <label htmlFor="email" className="text-body font-semibold">
                 이메일
               </label>
               <Input
@@ -70,6 +71,7 @@ async function LoginContent({ searchParams }: PageProps<"/login">) {
                 required
                 autoComplete="email"
                 placeholder="예: mom@gmail.com"
+                className="bg-muted"
                 aria-invalid={params.error === "email" ? true : undefined}
               />
               <SubmitButton />

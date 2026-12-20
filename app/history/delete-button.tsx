@@ -12,7 +12,7 @@ export function DeleteButton({ id }: { id: string }) {
 
   if (!asking) {
     return (
-      <Button variant="outline" size="sm" onClick={() => setAsking(true)}>
+      <Button variant="ghost" size="sm" className="bg-muted text-foreground" onClick={() => setAsking(true)}>
         지우기
       </Button>
     );
@@ -33,7 +33,7 @@ export function DeleteButton({ id }: { id: string }) {
       >
         {pending ? "지우는 중…" : failed ? "못 지웠어요. 다시 눌러 주세요" : "네, 지워요"}
       </Button>
-      <Button variant="outline" size="sm" onClick={() => setAsking(false)}>
+      <Button variant="ghost" size="sm" className="bg-muted text-foreground" onClick={() => setAsking(false)}>
         아니요
       </Button>
     </div>

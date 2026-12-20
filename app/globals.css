@@ -13,7 +13,7 @@
   --primary: #0066ff; /* 주색 — 누를 곳 하나 (surface.brand.primary = blue 50) */
   --primary-strong: #005eeb; /* 주색 글자 · 누른 상태 (surface.brand.strong = blue 45) */
   --primary-soft: #eaf2fe; /* 주색 연한 — 완료 표시 바탕 (blue 95) */
-  --background: #f7f7f8; /* 배경 (background.neutral.secondary = coolNeutral 99) */
+  --background: #f4f4f5; /* 배경 — 흰 카드가 떠 보이게 한 단계 진하게 (coolNeutral 98) */
   --surface: #ffffff; /* 카드 (surface.neutral.primary) */
   --foreground: #171719; /* 글자 (foreground.neutral.primary = coolNeutral 10) */
   --muted-text: #47484b; /* 흐린 글자 (foreground.neutral.secondary, 88%를 흰 바탕에 섞은 값) */
@@ -31,7 +31,7 @@
   --popover-foreground: var(--foreground);
   --secondary: var(--surface);
   --secondary-foreground: var(--foreground);
-  --muted: #f4f4f5; /* 누른 바탕 (surface.disable = coolNeutral 98) */
+  --muted: #eaebec; /* 누른 바탕 · 빈 칸 (coolNeutral 97) */
   --muted-foreground: var(--muted-text);
   --accent: var(--primary-soft);
   --accent-foreground: var(--primary-strong);
@@ -93,11 +93,12 @@
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
+  --spacing-xl: 32px;
   --spacing-tap: 64px; /* 2-4. 누르는 것의 최소 높이 */
 
   /* 2-4. 모서리 */
-  --radius-card: 16px;
-  --radius-button: 12px;
+  --radius-card: 24px; /* 카드 (Montage radius 24) */
+  --radius-button: 16px; /* 버튼 · 입력칸 (Montage radius 16) */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;

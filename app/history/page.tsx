@@ -8,8 +8,9 @@ import { DeleteButton } from "./delete-button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, Screen } from "@/components/page-header";
+import { NotebookPen, Pill } from "lucide-react";
 
-const CONDITION_EMOJI: Record<string, string> = { good: "😊", dizzy: "😵", uncomfortable: "🤕" };
+const CONDITION_LABEL: Record<string, string> = { good: "괜찮음", dizzy: "어지러움", uncomfortable: "불편함" };
 const WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"];
 
 export default function HistoryPage() {
@@ -63,7 +64,7 @@ async function HistoryContent() {
   const condDays = new Map<string, string[]>();
   for (const c of conditions.data ?? []) {
     const k = kstDateKey(new Date(c.logged_at));
-    condDays.set(k, [...(condDays.get(k) ?? []), CONDITION_EMOJI[c.condition] ?? ""]);
+    condDays.set(k, [...(condDays.get(k) ?? []), CONDITION_LABEL[c.condition] ?? ""]);
   }
 
   const time = (iso: string) =>
@@ -75,7 +76,7 @@ async function HistoryContent() {
 
       {records.length === 0 ? (
         <EmptyState
-          emoji="📝"
+          icon={NotebookPen}
           text="이번 주는 아직 기록이 없어요. 오늘 혈압부터 적어 볼까요?"
           action={{ href: "/record", label: "혈압 기록하기" }}
         />
@@ -84,18 +85,18 @@ async function HistoryContent() {
           <CardContent className="flex flex-col gap-sm">
             <BpChart points={points} labels={labels} />
             <ChartLegend />
-            <p className="text-center text-caption text-muted-foreground">하루에 점 두 개: 왼쪽 아침 · 오른쪽 저녁</p>
+            <p className="text-caption text-muted-foreground">하루에 점 두 개: 왼쪽 아침 · 오른쪽 저녁</p>
           </CardContent>
         </Card>
       )}
 
-      <section className="flex flex-col divide-y-2 divide-border rounded-card border-2 border-border bg-surface">
+      <section className="flex flex-col divide-y divide-border rounded-card bg-surface px-lg py-sm">
         {week.days.map((day, i) => {
           const am = points[i * 2];
           const pm = points[i * 2 + 1];
           return (
-            <div key={day} className="flex items-center justify-between gap-sm p-md">
-              <span className="w-24 shrink-0 font-bold">{shortLabel(day)}</span>
+            <div key={day} className="flex items-center justify-between gap-sm py-md">
+              <span className="w-24 shrink-0 font-semibold">{shortLabel(day)}</span>
               <span className="flex-1 tabular-nums">
                 {am || pm ? (
                   <>
@@ -106,21 +107,29 @@ async function HistoryContent() {
                   <span className="text-muted-foreground">기록 없음</span>
                 )}
               </span>
-              <span className="text-right">
-                {medDays.get(day) ? "💊".repeat(Math.min(medDays.get(day)!, 2)) : ""}
-                {(condDays.get(day) ?? []).join("")}
+              <span className="flex flex-col items-end gap-1 text-caption">
+                {medDays.get(day) ? (
+                  <span className="inline-flex items-center gap-1 font-semibold text-primary-strong">
+                    <Pill aria-hidden className="size-5" strokeWidth={2.2} />약
+                  </span>
+                ) : null}
+                {(condDays.get(day) ?? []).length > 0 && (
+                  <span className={condDays.get(day)!.some((c) => c !== "괜찮음") ? "font-semibold text-danger" : "text-muted-foreground"}>
+                    {[...new Set(condDays.get(day))].join(" · ")}
+                  </span>
+                )}
               </span>
             </div>
           );
         })}
       </section>
-      <p className="-mt-md text-center text-caption text-muted-foreground">💊 약 먹은 날 · 😊😵🤕 몸 상태</p>
+      <p className="-mt-sm px-sm text-caption text-muted-foreground">오른쪽: 약 먹은 날 · 그날 몸 상태</p>
 
       {records.length > 0 && (
         <section className="flex flex-col gap-md">
-          <h2 className="text-title font-bold">잘못 넣은 기록 지우기</h2>
+          <h2 className="px-sm pt-md text-title font-bold">잘못 넣은 기록 지우기</h2>
           {[...records].reverse().map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-md rounded-card border-2 border-border bg-surface p-md">
+            <div key={r.id} className="flex items-center justify-between gap-md rounded-card bg-surface p-lg">
               <span className="tabular-nums">
                 <span className="block text-caption text-muted-foreground">
                   {shortLabel(kstDateKey(new Date(r.measured_at)))} {time(r.measured_at)}

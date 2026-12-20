@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Notice } from "@/components/notice";
+import { BottomCTA } from "@/components/page-header";
 import { getReminderTime, removeSubscription, saveSubscription, sendTestPush, setReminderTime } from "@/app/reminder/actions";
 import { DEFAULT_REMIND_TIME, formatRemindTime, isEarliest, isLatest, stepRemindTime } from "@/lib/remind-time";
 
@@ -126,19 +128,27 @@ export function ReminderToggle() {
   }
 
   return (
-    <section className="flex flex-col gap-md rounded-card border-2 border-border bg-surface p-md">
-      <div className="flex items-center justify-between gap-md">
-        <div>
-          <p className="text-title font-bold">⏰ 매일 혈압 알림</p>
-          <p className="text-caption text-muted-foreground">
-            {state === "loading"
-              ? "알림을 받을 수 있는지 확인하고 있어요…"
-              : state === "on"
-                ? "켜져 있어요 · 오늘 기록했으면 안 울려요"
-                : "혈압 잴 시간을 알려 드려요"}
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-md">
+      <section className="rounded-card bg-surface p-lg">
+        <p className="text-caption text-muted-foreground">
+          {state === "on" ? "알림이 켜져 있어요" : state === "loading" ? "확인하고 있어요…" : "알림이 꺼져 있어요"}
+        </p>
+        <p className="mt-1 text-[44px] leading-tight font-bold tracking-[-0.03em] tabular-nums">{formatRemindTime(time)}</p>
+        <p className="mt-sm text-body text-muted-foreground">매일 이 시간에 알려 드려요. 그날 이미 기록했으면 울리지 않아요.</p>
+
+        {(state === "off" || state === "on") && (
+          <div className="mt-lg grid grid-cols-2 gap-sm">
+            <Button variant="outline" size="sm" onClick={() => move(-1)} disabled={savingTime || isEarliest(time)}>
+              <ChevronLeft aria-hidden className="size-6" strokeWidth={2.4} />
+              30분 일찍
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => move(1)} disabled={savingTime || isLatest(time)}>
+              30분 늦게
+              <ChevronRight aria-hidden className="size-6" strokeWidth={2.4} />
+            </Button>
+          </div>
+        )}
+      </section>
 
       {state === "unsupported" && (
         <Notice tone="info">
@@ -151,39 +161,26 @@ export function ReminderToggle() {
           알림이 막혀 있어요. 주소창 왼쪽 자물쇠 → 권한 → 알림을 &lsquo;허용&rsquo;으로 바꾼 뒤 다시 열어 주세요.
         </Notice>
       )}
-      {(state === "off" || state === "on") && (
-        <div className="flex flex-col gap-sm">
-          <p className="text-body">
-            매일 <b className="text-primary-strong">{formatRemindTime(time)}</b>에 알려 드려요
-          </p>
-          <div className="grid grid-cols-2 gap-sm">
-            <Button variant="secondary" size="sm" onClick={() => move(-1)} disabled={savingTime || isEarliest(time)}>
-              ◀ 30분 일찍
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => move(1)} disabled={savingTime || isLatest(time)}>
-              30분 늦게 ▶
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {state === "off" && (
-        <Button variant="outline" onClick={turnOn} disabled={pending}>
-          {pending ? "켜는 중…" : "알림 켜기"}
-        </Button>
-      )}
-      {state === "on" && (
-        <div className="grid grid-cols-2 gap-sm">
-          <Button variant="outline" size="sm" onClick={test} disabled={pending}>
-            {pending ? "보내는 중…" : "지금 시험해 보기"}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={turnOff} disabled={pending}>
-            알림 끄기
-          </Button>
-        </div>
-      )}
 
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-    </section>
+
+      <BottomCTA>
+        {state === "off" && (
+          <Button onClick={turnOn} disabled={pending}>
+            {pending ? "켜는 중…" : "알림 켜기"}
+          </Button>
+        )}
+        {state === "on" && (
+          <>
+            <Button onClick={test} disabled={pending}>
+              {pending ? "보내는 중…" : "지금 시험해 보기"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={turnOff} disabled={pending}>
+              알림 끄기
+            </Button>
+          </>
+        )}
+      </BottomCTA>
+    </div>
   );
 }

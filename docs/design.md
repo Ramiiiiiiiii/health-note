@@ -5,6 +5,7 @@
 > 근거: [05 무드 카드](05_mood-card.md) · 트랙 **B (shadcn/ui 틀 위에 입히기)**
 > **12/20 변경:** 색 · 자간 · 버튼 모양을 **원티드 Montage 디자인 시스템**으로 바꿨어요 (사용자 요청 "원티드 디자인 시스템 활용", 색까지 전부).
 > 값은 공식 소스 [wanteddev/montage-web `packages/theme`](https://github.com/wanteddev/montage-web/tree/main/packages/theme) 에서 가져왔고, **MIT 라이선스 (© Wanted Lab Inc.)** 예요. 원티드 로고 · 이름은 쓰지 않아요.
+> **12/20 두 번째 변경 (시안 A "토스처럼" 선택):** 테두리 상자 · 가운데 정렬 · 이모지를 없애고 **회색 바탕 + 테두리 없는 흰 카드 + 왼쪽 정렬 + 선 아이콘(lucide)** 으로. 주요 버튼은 화면 맨 아래에 붙여요(`BottomCTA`). 시안: [mockups/home-options.html](mockups/home-options.html)
 > 어르신용으로 **글자 크기 · 누르는 높이(64px)는 그대로 크게** 두고, Montage 색 중 대비가 4.5:1 안 되는 것(밝은 빨강 · 연한 회색 글자)은 같은 팔레트의 더 진한 단계로 골랐어요.
 
 ## 1. 브랜드 원칙
@@ -25,13 +26,13 @@
 | 주색 | `primary` | `#0066FF` (surface.brand.primary · blue 50) | 누를 곳 하나: 주요 버튼 바탕, 선택 표시 | 흰 글자 4.8:1 |
 | 주색 진한 | `primary-strong` | `#005EEB` (surface.brand.strong · blue 45) | 주색 **글자**, 주요 버튼 누른 상태 | 흰 바탕 5.5:1 |
 | 주색 연한 | `primary-soft` | `#EAF2FE` (blue 95) | "오늘 기록 ✅" 같은 완료 표시 바탕 | 주색 진한 글자 4.9:1 |
-| 배경 | `background` | `#F7F7F8` (background.neutral.secondary) | 모든 화면의 바탕 | — |
+| 배경 | `background` | `#F4F4F5` (coolNeutral 98) | 모든 화면의 바탕 | — |
 | 카드 | `surface` | `#FFFFFF` (surface.neutral.primary) | 카드 · 입력칸 · 보조 버튼 바탕 | — |
 | 글자 | `foreground` | `#171719` (foreground.neutral.primary) | 제목 · 본문 · 숫자 | 배경 16.7:1 |
 | 흐린 글자 | `muted-foreground` | `#47484B` (foreground.neutral.secondary) | 날짜 · 보조 설명 | 배경 8.5:1 |
 | 테두리 | `border` | `#E1E2E4` (line.neutral.primaryOpaque) | 카드 · 보조 버튼 테두리 | — |
 | 진한 테두리 | `line-strong` | `#AEB0B6` (coolNeutral 80) | 입력칸 · 숫자 키 테두리 (어르신 눈에 보이게) | — |
-| 누름 바탕 | `muted` | `#F4F4F5` (surface.disable) | 보조 버튼을 누르는 순간의 바탕 | — |
+| 누름 · 회색 칸 | `muted` | `#EAEBEC` (coolNeutral 97) | 회색 버튼(지우기 · 다시 입력), 빈 요일 칸, 누르는 순간 | — |
 | 위험 | `danger` | `#E52222` (foreground.negative.strong · red 40) | 오류 문구, "지우기" 확인 | 흰 바탕 4.6:1 |
 | 카카오 | `kakao` / `kakao-foreground` | `#FEE500` / `#191919` | **카카오로 시작하기 버튼에만** (카카오 브랜드 규칙) | 15.4:1 |
 
@@ -61,8 +62,8 @@
 
 | 토큰 | 값 | 쓰는 곳 |
 | --- | --- | --- |
-| `radius-card` | 16px | 카드 (Montage radius 16) |
-| `radius-button` | 12px | 모든 버튼, 입력칸 (Montage 큰 버튼 radius 12) |
+| `radius-card` | 24px | 카드 (Montage radius 24) |
+| `radius-button` | 16px | 모든 버튼, 입력칸, 안내 (Montage radius 16) |
 | `tap-min` | 64px | 누르는 모든 것의 **최소 높이** |
 
 ## 3. 컴포넌트 (shadcn/ui 위에 토큰만 입혀요)
@@ -75,15 +76,25 @@
 | 상태 안내 | `components/notice.tsx` | 오류 · 완료 · 안내 문구 |
 | 빈 화면 안내 | `components/empty-state.tsx` | 기록이 아직 없을 때 |
 
-### 버튼 종류
+### 버튼 종류 (테두리 없음)
 
 | 종류 | 모양 | 규칙 |
 | --- | --- | --- |
-| `default` (주요) | 주색 바탕 · 흰 글자 · `text-title` 600 · 누르면 주색 진한 | **화면마다 하나** |
-| `outline` (보조) | 카드 바탕 · 테두리 · 글자색 | 이번 주 기록, 다시 입력, 건너뛰기 |
-| `secondary` (숫자 키) | 카드 바탕 · 진한 테두리 · `text-headline` | 키패드 숫자 |
-| `ghost` (조용한) | 바탕 없음 · 흐린 글자 | 로그아웃, 처음으로 |
+| `default` (주요) | 주색 바탕 · 흰 글자 · 높이 68px · 화면 맨 아래(`BottomCTA`) | **화면마다 하나** |
+| `outline` (보조) | 주색 연한 바탕 · 주색 진한 글자 | 30분 일찍/늦게, 빈 화면의 "혈압 기록하기" |
+| `secondary` (숫자 키) | 흰 바탕 · `text-headline` | 키패드 숫자, 몸 상태 고르기 |
+| `ghost` (조용한) | 바탕 없음 · 흐린 글자. 회색 버튼은 `ghost` + `bg-muted text-foreground` | 로그아웃, 지우기, 다시 입력, 건너뛰기 |
 | `destructive` (위험) | 위험색 바탕 · 흰 글자 | "네, 지워요" 확인에만 |
+
+### 화면 틀
+
+| 부품 | 파일 | 규칙 |
+| --- | --- | --- |
+| 화면 제목 | `PageHeader` | 왼쪽 위 "‹ 처음으로" → 그 아래 큰 제목(왼쪽 정렬) · 한 줄 설명 |
+| 흰 카드 | `Panel` | 회색 바탕 위 테두리 없는 흰 카드, 모서리 24px |
+| 목록 한 줄 | `ListRow` · `IconTile` | 색 아이콘 타일 + 이름 + 오른쪽 값 + › |
+| 아래 고정 버튼 | `BottomCTA` | 주요 버튼을 엄지 닿는 곳에 |
+| 아이콘 | `lucide-react` | 선 아이콘만. **이모지는 화면에 쓰지 않아요** |
 
 ## 4. 컴포넌트 상태
 
