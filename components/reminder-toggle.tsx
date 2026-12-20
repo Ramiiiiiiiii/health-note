@@ -2,12 +2,15 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Notice } from "@/components/notice";
 import { getReminderTime, removeSubscription, saveSubscription, sendTestPush, setReminderTime } from "@/app/reminder/actions";
-import { DEFAULT_REMIND_TIME, formatRemindTime, isEarliest, isLatest, stepRemindTime } from "@/lib/remind-time";
+import { DEFAULT_REMIND_TIME, formatRemindTime } from "@/lib/remind-time";
 
-// 매일 알림 켜기 · 끄기 · 시간 고르기 · 시험 (이 휴대폰 기준). 시간은 30분 단위, 아침 6시~밤 9시.
+// 고를 수 있는 시: 오전 6~11시, 오후 12~9시 (DB 규칙: 06:00~21:00)
+const AM_HOURS = [6, 7, 8, 9, 10, 11];
+const PM_HOURS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+
+// 매일 알림 켜기 · 끄기 · 시간 고르기 · 시험 (이 휴대폰 기준). 오전/오후 → 시 → 정각/30분 순서로 눌러 골라요.
 type State = "loading" | "unsupported" | "blocked" | "off" | "on";
 
 function toKey(base64: string) {
@@ -98,10 +101,9 @@ export function ReminderToggle() {
     });
   }
 
-  // 30분 일찍(-1) · 늦게(+1). 켜져 있으면 바로 저장해요.
-  function move(dir: 1 | -1) {
+  // 고른 시간으로 바꿔요. 켜져 있으면 바로 저장해요.
+  function pick(next: string) {
     const before = time;
-    const next = stepRemindTime(time, dir);
     if (next === before) return;
     setTime(next);
     setMessage(null);
@@ -117,6 +119,13 @@ export function ReminderToggle() {
     });
   }
 
+  const [hh, mm] = time.split(":").map(Number);
+  const [half, setHalf] = useState<"am" | "pm">(hh < 12 ? "am" : "pm");
+  useEffect(() => setHalf(hh < 12 ? "am" : "pm"), [hh]);
+  const hours = half === "am" ? AM_HOURS : PM_HOURS;
+  const choose = (h: number, m: number) => pick(`${String(h).padStart(2, "0")}:${m === 30 && h < 21 ? "30" : "00"}`);
+  const canPick = state === "off" || state === "on";
+
   function test() {
     setMessage(null);
     startTransition(async () => {
@@ -128,24 +137,70 @@ export function ReminderToggle() {
 
   return (
     <div className="flex flex-col gap-md">
-      <section className="rounded-card bg-surface p-lg">
-        <p className="text-caption text-muted-foreground">
-          {state === "on" ? "알림이 켜져 있어요" : state === "loading" ? "확인하고 있어요…" : "알림이 꺼져 있어요"}
-        </p>
-        <p className="mt-1 text-[44px] leading-tight font-bold tracking-[-0.03em] tabular-nums">{formatRemindTime(time)}</p>
-        <p className="mt-sm text-body text-muted-foreground">매일 이 시간에 알려 드려요. 그날 이미 기록했으면 울리지 않아요.</p>
+      <section className="flex flex-col gap-md rounded-card bg-surface p-lg">
+        <div>
+          <p className="text-caption text-muted-foreground">
+            {state === "on" ? "매일 이 시간에 알려 드려요" : state === "loading" ? "확인하고 있어요…" : "알림이 꺼져 있어요"}
+          </p>
+          <p className="text-[40px] leading-tight font-bold tracking-[-0.03em] tabular-nums">{formatRemindTime(time)}</p>
+        </div>
 
-        {(state === "off" || state === "on") && (
-          <div className="mt-lg grid grid-cols-2 gap-sm">
-            <Button variant="outline" size="sm" onClick={() => move(-1)} disabled={savingTime || isEarliest(time)}>
-              <ChevronLeft aria-hidden className="size-6" strokeWidth={2.4} />
-              30분 일찍
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => move(1)} disabled={savingTime || isLatest(time)}>
-              30분 늦게
-              <ChevronRight aria-hidden className="size-6" strokeWidth={2.4} />
-            </Button>
-          </div>
+        {canPick && (
+          <>
+            {/* 1. 오전 / 오후 */}
+            <div className="grid grid-cols-2 gap-1 rounded-button bg-muted p-1" role="tablist" aria-label="오전 오후">
+              {(["am", "pm"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={half === v}
+                  onClick={() => setHalf(v)}
+                  className={`min-h-12 rounded-[12px] text-body ${half === v ? "bg-surface font-bold shadow-sm" : "font-medium text-muted-foreground"}`}
+                >
+                  {v === "am" ? "오전" : "오후"}
+                </button>
+              ))}
+            </div>
+
+            {/* 2. 몇 시 */}
+            <div className="grid grid-cols-4 gap-sm" aria-label="시">
+              {hours.map((h) => {
+                const on = h === hh;
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={savingTime}
+                    onClick={() => choose(h, mm)}
+                    className={`min-h-12 rounded-[12px] text-body tabular-nums ${on ? "bg-primary font-bold text-primary-foreground" : "bg-muted font-medium"}`}
+                  >
+                    {h % 12 === 0 ? 12 : h % 12}시
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 3. 정각 / 30분 */}
+            <div className="grid grid-cols-2 gap-sm" aria-label="분">
+              {[0, 30].map((m) => {
+                const on = m === mm;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={savingTime || (m === 30 && hh >= 21)}
+                    onClick={() => choose(hh, m)}
+                    className={`min-h-12 rounded-[12px] text-body disabled:opacity-40 ${on ? "bg-primary-soft font-bold text-primary-strong" : "bg-muted font-medium"}`}
+                  >
+                    {m === 0 ? "정각" : "30분"}
+                  </button>
+                );
+              })}
+            </div>
+          </>
         )}
       </section>
 
@@ -163,23 +218,21 @@ export function ReminderToggle() {
 
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-      <div className="flex flex-col gap-sm">
-        {state === "off" && (
-          <Button onClick={turnOn} disabled={pending}>
-            {pending ? "켜는 중…" : "알림 켜기"}
+      {state === "off" && (
+        <Button onClick={turnOn} disabled={pending}>
+          {pending ? "켜는 중…" : "알림 켜기"}
+        </Button>
+      )}
+      {state === "on" && (
+        <div className="grid grid-cols-2 gap-sm">
+          <Button variant="outline" size="sm" onClick={test} disabled={pending}>
+            {pending ? "보내는 중…" : "시험해 보기"}
           </Button>
-        )}
-        {state === "on" && (
-          <>
-            <Button onClick={test} disabled={pending}>
-              {pending ? "보내는 중…" : "지금 시험해 보기"}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={turnOff} disabled={pending}>
-              알림 끄기
-            </Button>
-          </>
-        )}
-      </div>
+          <Button variant="ghost" size="sm" className="bg-muted text-foreground" onClick={turnOff} disabled={pending}>
+            알림 끄기
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

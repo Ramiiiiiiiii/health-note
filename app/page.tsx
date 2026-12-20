@@ -86,7 +86,9 @@ async function HomeContent() {
           {name ? `${name}님, ` : ""}
           {greeting(now)}
         </p>
-        <h1 className="mt-1 text-headline font-bold">{doneToday ? "오늘 혈압 기록, 잘 끝내셨어요" : "오늘 혈압을 아직 안 쟀어요"}</h1>
+        <h1 className="mt-1 text-[clamp(24px,7.6vw,32px)] leading-snug font-bold tracking-[-0.03em] whitespace-nowrap">
+          {doneToday ? "오늘 혈압 기록 끝났어요" : "오늘 혈압을 아직 안 쟀어요"}
+        </h1>
       </header>
 
       {/* 가장 최근 혈압 + 이번 주 요일 체크를 한 카드에 */}
