@@ -118,7 +118,7 @@ export function Keypad() {
           <li
             key={k}
             className={`rounded-button px-md py-sm ${
-              i === done ? "bg-primary font-bold text-primary-foreground" : i < done ? "bg-primary-soft text-primary" : "text-muted-foreground"
+              i === done ? "bg-primary font-bold text-primary-foreground" : i < done ? "bg-primary-soft text-primary-strong" : "text-muted-foreground"
             }`}
           >
             {i < done ? `${values[k]} ✓` : LABEL[k]}

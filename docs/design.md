@@ -3,6 +3,9 @@
 > Claude가 화면을 만들거나 고칠 때 **먼저 읽는 규칙서**예요.
 > 값은 이 문서의 **토큰 이름**으로만 써요. 여기 없는 색 · 크기가 필요하면 먼저 이 문서에 추가하고 써요.
 > 근거: [05 무드 카드](05_mood-card.md) · 트랙 **B (shadcn/ui 틀 위에 입히기)**
+> **12/20 변경:** 색 · 자간 · 버튼 모양을 **원티드 Montage 디자인 시스템**으로 바꿨어요 (사용자 요청 "원티드 디자인 시스템 활용", 색까지 전부).
+> 값은 공식 소스 [wanteddev/montage-web `packages/theme`](https://github.com/wanteddev/montage-web/tree/main/packages/theme) 에서 가져왔고, **MIT 라이선스 (© Wanted Lab Inc.)** 예요. 원티드 로고 · 이름은 쓰지 않아요.
+> 어르신용으로 **글자 크기 · 누르는 높이(64px)는 그대로 크게** 두고, Montage 색 중 대비가 4.5:1 안 되는 것(밝은 빨강 · 연한 회색 글자)은 같은 팔레트의 더 진한 단계로 골랐어요.
 
 ## 1. 브랜드 원칙
 
@@ -15,32 +18,36 @@
 
 ## 2. 토큰
 
-### 2-1. 색 (역할별 6개)
+### 2-1. 색 (Montage 값 · 괄호는 Montage 토큰)
 
 | 토큰 | 코드 이름 | 값 | 쓰는 곳 | 대비 |
 | --- | --- | --- | --- | --- |
-| 주색 | `primary` | `#0F766E` | 누를 곳 하나: 주요 버튼, 링크, 선택 표시 | 흰 바탕 5.5:1 · 흰 글자 5.5:1 |
-| 주색 연한 | `primary-soft` | `#E6F4F1` | "오늘 기록 ✅" 같은 완료 표시 바탕 | 주색 글자 4.8:1 |
-| 배경 | `background` | `#F6F7F5` | 모든 화면의 바탕 | — |
-| 카드 | `surface` | `#FFFFFF` | 카드 · 입력칸 · 보조 버튼 바탕 | — |
-| 글자 | `foreground` | `#1F2328` | 제목 · 본문 · 숫자 | 배경 14.7:1 |
-| 흐린 글자 | `muted` | `#57606A` | 날짜 · 보조 설명 (너무 많이 쓰지 않기) | 배경 6.0:1 |
-| 테두리 | `border` | `#D0D7DE` | 카드 · 보조 버튼 테두리 | — |
-| 누름 바탕 | `muted` | `#ECEEE9` | 보조 버튼을 누르는 순간의 바탕 | — |
-| 위험 | `danger` | `#B42318` | 오류 문구, "지우기" 확인 (시스템 색) | 배경 6.1:1 |
+| 주색 | `primary` | `#0066FF` (surface.brand.primary · blue 50) | 누를 곳 하나: 주요 버튼 바탕, 선택 표시 | 흰 글자 4.8:1 |
+| 주색 진한 | `primary-strong` | `#005EEB` (surface.brand.strong · blue 45) | 주색 **글자**, 주요 버튼 누른 상태 | 흰 바탕 5.5:1 |
+| 주색 연한 | `primary-soft` | `#EAF2FE` (blue 95) | "오늘 기록 ✅" 같은 완료 표시 바탕 | 주색 진한 글자 4.9:1 |
+| 배경 | `background` | `#F7F7F8` (background.neutral.secondary) | 모든 화면의 바탕 | — |
+| 카드 | `surface` | `#FFFFFF` (surface.neutral.primary) | 카드 · 입력칸 · 보조 버튼 바탕 | — |
+| 글자 | `foreground` | `#171719` (foreground.neutral.primary) | 제목 · 본문 · 숫자 | 배경 16.7:1 |
+| 흐린 글자 | `muted-foreground` | `#47484B` (foreground.neutral.secondary) | 날짜 · 보조 설명 | 배경 8.5:1 |
+| 테두리 | `border` | `#E1E2E4` (line.neutral.primaryOpaque) | 카드 · 보조 버튼 테두리 | — |
+| 진한 테두리 | `line-strong` | `#AEB0B6` (coolNeutral 80) | 입력칸 · 숫자 키 테두리 (어르신 눈에 보이게) | — |
+| 누름 바탕 | `muted` | `#F4F4F5` (surface.disable) | 보조 버튼을 누르는 순간의 바탕 | — |
+| 위험 | `danger` | `#E52222` (foreground.negative.strong · red 40) | 오류 문구, "지우기" 확인 | 흰 바탕 4.6:1 |
 | 카카오 | `kakao` / `kakao-foreground` | `#FEE500` / `#191919` | **카카오로 시작하기 버튼에만** (카카오 브랜드 규칙) | 15.4:1 |
 
-### 2-2. 글자 크기 (5단계, 줄 간격 150%)
+- 쓰지 않는 Montage 색: 흐린 글자 3·4단계(tertiary · quaternary, 대비 3.6 이하), 밝은 빨강 red 50(3.4), 초록 · 주황 상태색(혈압에 신호등 색을 붙이지 않는 원칙).
 
-| 토큰 | 크기 | 굵기 | 쓰는 곳 |
-| --- | --- | --- | --- |
-| `text-caption` | 18px | 400 | 날짜, 이메일, 보조 설명 — **가장 작은 글씨** |
-| `text-body` | 20px | 400 | 본문, 안내 문구, 보조 버튼 |
-| `text-title` | 24px | 700 | 카드 제목, 주요 버튼 |
-| `text-headline` | 32px | 700 | 화면 제목, "오늘 기록 ✅" |
-| `text-display` | 64px | 700 | 혈압 숫자 (입력 · 확인) — `tabular-nums` |
+### 2-2. 글자 크기 (5단계 · 크기는 어르신용, 자간 · 굵기는 Montage)
 
-- 글꼴: **Pretendard** (CDN). 숫자는 항상 `tabular-nums`.
+| 토큰 | 크기 / 줄 간격 | 굵기 | 자간 (Montage 단계) | 쓰는 곳 |
+| --- | --- | --- | --- | --- |
+| `text-caption` | 18px / 1.5 | 400 | -0.002em (Headline 1) | 날짜, 이메일, 보조 설명 — **가장 작은 글씨** |
+| `text-body` | 20px / 1.5 | 400 | -0.012em (Heading 2) | 본문, 안내 문구, 보조 버튼 |
+| `text-title` | 24px / 1.4 | 700 · 버튼 600 | -0.023em (Title 3) | 카드 제목, 주요 버튼 |
+| `text-headline` | 32px / 1.35 | 700 | -0.0253em (Title 1) | 화면 제목, "오늘 기록 ✅" |
+| `text-display` | 64px / 1.15 | 700 | -0.0319em (Display 1) | 혈압 숫자 (입력 · 확인) — `tabular-nums` |
+
+- 글꼴: **Pretendard** (CDN, Montage 기본 글꼴과 같은 계열). 숫자는 항상 `tabular-nums`.
 
 ### 2-3. 간격
 
@@ -54,8 +61,8 @@
 
 | 토큰 | 값 | 쓰는 곳 |
 | --- | --- | --- |
-| `radius-card` | 16px | 카드, 큰 버튼 |
-| `radius-button` | 12px | 작은 버튼, 입력칸 |
+| `radius-card` | 16px | 카드 (Montage radius 16) |
+| `radius-button` | 12px | 모든 버튼, 입력칸 (Montage 큰 버튼 radius 12) |
 | `tap-min` | 64px | 누르는 모든 것의 **최소 높이** |
 
 ## 3. 컴포넌트 (shadcn/ui 위에 토큰만 입혀요)
@@ -72,9 +79,9 @@
 
 | 종류 | 모양 | 규칙 |
 | --- | --- | --- |
-| `default` (주요) | 주색 바탕 · 흰 글자 · `text-title` | **화면마다 하나** |
+| `default` (주요) | 주색 바탕 · 흰 글자 · `text-title` 600 · 누르면 주색 진한 | **화면마다 하나** |
 | `outline` (보조) | 카드 바탕 · 테두리 · 글자색 | 이번 주 기록, 다시 입력, 건너뛰기 |
-| `secondary` (숫자 키) | 카드 바탕 · 테두리 · `text-headline` | 키패드 숫자 |
+| `secondary` (숫자 키) | 카드 바탕 · 진한 테두리 · `text-headline` | 키패드 숫자 |
 | `ghost` (조용한) | 바탕 없음 · 흐린 글자 | 로그아웃, 처음으로 |
 | `destructive` (위험) | 위험색 바탕 · 흰 글자 | "네, 지워요" 확인에만 |
 

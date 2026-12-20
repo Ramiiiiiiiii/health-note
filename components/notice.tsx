@@ -3,7 +3,7 @@ type Tone = "error" | "done" | "info";
 
 const TONE: Record<Tone, string> = {
   error: "border-danger/40 bg-surface text-danger",
-  done: "border-transparent bg-primary-soft text-primary",
+  done: "border-transparent bg-primary-soft text-primary-strong",
   info: "border-border bg-surface text-foreground",
 };
 

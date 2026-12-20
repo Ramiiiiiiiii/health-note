@@ -51,7 +51,7 @@ async function HomeContent() {
           doneToday ? "border-transparent bg-primary-soft" : "border-border bg-surface"
         }`}
       >
-        <p className={`text-headline font-bold ${doneToday ? "text-primary" : ""}`}>
+        <p className={`text-headline font-bold ${doneToday ? "text-primary-strong" : ""}`}>
           {doneToday ? "오늘 기록 ✅" : "오늘 아직이에요"}
         </p>
         <p className="text-body">

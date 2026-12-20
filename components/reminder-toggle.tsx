@@ -154,7 +154,7 @@ export function ReminderToggle() {
       {(state === "off" || state === "on") && (
         <div className="flex flex-col gap-sm">
           <p className="text-body">
-            매일 <b className="text-primary">{formatRemindTime(time)}</b>에 알려 드려요
+            매일 <b className="text-primary-strong">{formatRemindTime(time)}</b>에 알려 드려요
           </p>
           <div className="grid grid-cols-2 gap-sm">
             <Button variant="secondary" size="sm" onClick={() => move(-1)} disabled={savingTime || isEarliest(time)}>

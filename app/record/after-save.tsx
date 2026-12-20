@@ -34,7 +34,7 @@ export function AfterSave({ summary }: { summary: string }) {
       <div className="flex flex-col gap-lg">
         <section className="flex flex-col items-center gap-sm rounded-card bg-primary-soft p-lg text-center">
           <span aria-hidden className="text-display">🎉</span>
-          <p className="text-headline font-bold text-primary">오늘 기록 끝!</p>
+          <p className="text-headline font-bold text-primary-strong">오늘 기록 끝!</p>
           <p className="text-body">잘하셨어요. 기록은 이번 주 · 월별에 저절로 모여요.</p>
         </section>
         <Link href="/" className={buttonVariants({ size: "lg" })}>

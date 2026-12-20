@@ -13,7 +13,7 @@ export default function WelcomePage() {
   return (
     <Screen>
       <section className="flex flex-col gap-md pt-lg text-center">
-        <p className="text-title font-bold text-primary">내 건강 노트</p>
+        <p className="text-title font-bold text-primary-strong">내 건강 노트</p>
         <h1 className="text-headline font-bold">
           혈압과 약,
           <br />
@@ -25,7 +25,7 @@ export default function WelcomePage() {
       <div aria-hidden className="mx-auto flex flex-col items-center rounded-card border-2 border-border bg-surface px-lg py-md">
         <span className="text-caption text-muted-foreground">오늘 아침</span>
         <span className="text-display font-bold tabular-nums">128 / 82</span>
-        <span className="text-caption text-primary">저장했어요 ✅</span>
+        <span className="text-caption text-primary-strong">저장했어요 ✅</span>
       </div>
 
       <ul className="flex flex-col gap-md">

@@ -70,7 +70,7 @@ export function BpChart({ points, labels }: { points: ChartPoint[]; labels: stri
 export function ChartLegend() {
   return (
     <p className="flex justify-center gap-lg text-caption">
-      <span className="font-bold text-primary">━ 위 숫자</span>
+      <span className="font-bold text-primary-strong">━ 위 숫자</span>
       <span className="text-muted-foreground">━ 아래 숫자</span>
     </p>
   );
