@@ -46,6 +46,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // 이미 로그인했는데 로그인 · 소개 화면으로 들어오면 (예: 홈 화면 아이콘이 그 주소로 저장된 경우) 홈으로 보내요.
+  // 새로 고친 로그인 쿠키도 같이 넘겨요.
+  const path = request.nextUrl.pathname;
+  if (user && (path === "/login" || path === "/welcome")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
+
   return response;
 }
 
