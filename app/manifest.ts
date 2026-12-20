@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "혈압과 약을 큰 버튼으로 쉽게 기록해요",
     start_url: "/",
     display: "standalone",
-    background_color: "#f6f7f5",
+    background_color: "#f4f4f5",
     theme_color: "#0066ff",
     lang: "ko",
     icons: [
