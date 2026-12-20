@@ -20,6 +20,7 @@ export async function saveBloodPressure(input: {
   systolic: number;
   diastolic: number;
   pulse: number | null;
+  photoPath?: string | null; // 사진으로 읽었으면 원본 위치 (S9)
 }): Promise<SaveResult> {
   const supabase = await createClient();
   const {
@@ -28,6 +29,10 @@ export async function saveBloodPressure(input: {
   if (!user) return { ok: false, message: "다시 로그인해 주세요." };
 
   const { systolic, diastolic, pulse } = input;
+  const photoPath = input.photoPath ?? null;
+  if (photoPath !== null && !/^[0-9a-f-]+\/[0-9a-f-]+\.jpg$/.test(photoPath)) {
+    return { ok: false, message: "사진을 다시 찍어 주세요." };
+  }
   if (
     !inRange(systolic, RANGE.systolic) ||
     !inRange(diastolic, RANGE.diastolic) ||
@@ -42,7 +47,8 @@ export async function saveBloodPressure(input: {
     systolic,
     diastolic,
     pulse,
-    source: "keypad",
+    source: photoPath ? "photo" : "keypad",
+    photo_path: photoPath && photoPath.startsWith(`${user.id}/`) ? photoPath : null,
   });
 
   if (error) {

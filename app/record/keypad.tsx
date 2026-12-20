@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveBloodPressure } from "./actions";
+import { readBloodPressurePhoto } from "./photo-actions";
 import { AfterSave } from "./after-save";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
-import { Delete } from "lucide-react";
+import { Camera, Delete } from "lucide-react";
 
 type Step = "systolic" | "diastolic" | "pulse" | "confirm" | "saved";
 
@@ -25,6 +26,19 @@ const RANGE = {
   pulse: [30, 200],
 } as const;
 
+// 휴대폰 사진(수 MB)을 긴 쪽 1600px JPEG로 줄여요. 서버로 보내기 빠르고, 숫자 읽기에는 충분해요.
+async function shrink(file: File): Promise<Blob> {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("사진 변환 실패"))), "image/jpeg", 0.85),
+  );
+}
+
 export function Keypad() {
   const [step, setStep] = useState<Step>("systolic");
   const [value, setValue] = useState("");
@@ -35,6 +49,35 @@ export function Keypad() {
   }>({});
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // S9: 사진으로 읽기. path = 저장소 위치, preview = 이 휴대폰에서만 보는 미리보기
+  const [photo, setPhoto] = useState<{ path: string | null; preview: string } | null>(null);
+  const [reading, startReading] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setMessage(null);
+    const preview = URL.createObjectURL(file);
+    setPhoto({ path: null, preview });
+    startReading(async () => {
+      try {
+        const form = new FormData();
+        form.append("photo", new File([await shrink(file)], "bp.jpg", { type: "image/jpeg" }));
+        const r = await readBloodPressurePhoto(form);
+        setPhoto({ path: r.photoPath ?? null, preview });
+        if (r.ok) {
+          setValues({ systolic: r.systolic, diastolic: r.diastolic, pulse: r.pulse });
+          setStep("confirm");
+        } else {
+          setMessage(r.message);
+        }
+      } catch {
+        setMessage("사진을 보내지 못했어요. 다시 찍거나 숫자로 눌러 주세요.");
+      }
+    });
+  }
 
   function press(d: string) {
     setMessage(null);
@@ -67,13 +110,23 @@ export function Keypad() {
         systolic: values.systolic!,
         diastolic: values.diastolic!,
         pulse: values.pulse ?? null,
+        photoPath: photo?.path ?? null,
       });
       if (result.ok) setStep("saved");
       else setMessage(result.message);
     });
   }
 
+  // 사진으로 읽은 숫자가 틀렸을 때: 사진은 그대로 두고 숫자만 다시 눌러요
+  function fix() {
+    setValues({});
+    setValue("");
+    setMessage(null);
+    setStep("systolic");
+  }
+
   function restart() {
+    setPhoto(null);
     setValues({});
     setValue("");
     setMessage(null);
@@ -88,24 +141,47 @@ export function Keypad() {
     );
   }
 
+  if (reading && photo) {
+    return (
+      <div className="flex flex-col gap-md">
+        <h1 className="px-sm text-headline font-bold">숫자를 읽고 있어요…</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.preview} alt="찍은 혈압계 사진" className="max-h-80 w-full rounded-card bg-surface object-contain" />
+        <p className="px-sm text-body text-muted-foreground">10초쯤 걸려요. 잠시만 기다려 주세요.</p>
+      </div>
+    );
+  }
+
   if (step === "confirm") {
     return (
       <div className="flex flex-col gap-md">
         <h1 className="px-sm text-headline font-bold">이 숫자가 맞나요?</h1>
-        <div className="flex flex-col gap-1 rounded-card bg-surface p-lg">
-          <p className="text-caption text-muted-foreground">위 숫자 / 아래 숫자</p>
+        <div className="flex items-center gap-md rounded-card bg-surface p-lg">
+          {photo && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={photo.preview} alt="찍은 혈압계 사진 (원본)" className="h-32 w-24 shrink-0 rounded-[12px] bg-muted object-cover" />
+          )}
+          <div className="flex flex-col gap-1">
+          <p className="text-caption text-muted-foreground">{photo ? "사진에서 읽은 숫자" : "위 숫자 / 아래 숫자"}</p>
           <p className="text-display font-bold tabular-nums">
             {values.systolic} / {values.diastolic}
           </p>
           {values.pulse ? <p className="text-title text-muted-foreground tabular-nums">맥박 {values.pulse}</p> : null}
+          </div>
         </div>
         {message && <Notice tone="error">{message}</Notice>}
         <Button className="mt-md" onClick={save} disabled={pending}>
           {pending ? "저장 중…" : "저장하기"}
         </Button>
-        <Button variant="ghost" className="bg-muted text-foreground" onClick={restart}>
-          처음부터 다시 입력
-        </Button>
+        {photo ? (
+          <Button variant="ghost" className="bg-muted text-foreground" onClick={fix}>
+            숫자가 틀려요 · 고치기
+          </Button>
+        ) : (
+          <Button variant="ghost" className="bg-muted text-foreground" onClick={restart}>
+            처음부터 다시 입력
+          </Button>
+        )}
       </div>
     );
   }
@@ -129,7 +205,7 @@ export function Keypad() {
       <h1 className="px-sm text-headline font-bold">{OBJ[step]} 눌러 주세요</h1>
       <p
         aria-live="polite"
-        className={`flex h-20 items-center justify-center rounded-card bg-surface text-display font-bold tabular-nums ring-inset ${value ? "ring-[3px] ring-primary" : ""}`}
+        className={`flex h-[72px] items-center justify-center rounded-card bg-surface text-display font-bold tabular-nums ring-inset ${value ? "ring-[3px] ring-primary" : ""}`}
       >
         {value || <span className="text-muted-foreground/50">0</span>}
       </p>
@@ -152,6 +228,16 @@ export function Keypad() {
           다음
         </Button>
       </div>
+
+      {step === "systolic" && !value && !photo?.path && (
+        <>
+          <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
+          <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
+            <Camera aria-hidden className="size-6" strokeWidth={2.2} />
+            사진으로 찍어서 기록
+          </Button>
+        </>
+      )}
 
       {step === "pulse" && (
         <Button variant="ghost" className="bg-muted text-foreground" onClick={skipPulse}>
