@@ -3,9 +3,10 @@
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
-import { removeSubscription, saveSubscription, sendTestPush } from "@/app/reminder/actions";
+import { getReminderTime, removeSubscription, saveSubscription, sendTestPush, setReminderTime } from "@/app/reminder/actions";
+import { DEFAULT_REMIND_TIME, formatRemindTime, isEarliest, isLatest, stepRemindTime } from "@/lib/remind-time";
 
-// 매일 아침 10시 알림 켜기 · 끄기 · 시험 (이 휴대폰 기준)
+// 매일 알림 켜기 · 끄기 · 시간 고르기 · 시험 (이 휴대폰 기준). 시간은 30분 단위, 아침 6시~밤 9시.
 type State = "loading" | "unsupported" | "blocked" | "off" | "on";
 
 function toKey(base64: string) {
@@ -22,6 +23,8 @@ export function ReminderToggle() {
   const [state, setState] = useState<State>("loading");
   const [message, setMessage] = useState<{ tone: "error" | "done"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [time, setTime] = useState(DEFAULT_REMIND_TIME);
+  const [savingTime, startSavingTime] = useTransition();
 
   useEffect(() => {
     // 어떤 휴대폰 브라우저(카톡 안 브라우저 등)는 확인이 끝나지 않아요. 5초 넘으면 "여기선 안 돼요"로 안내해요.
@@ -37,7 +40,12 @@ export function ReminderToggle() {
       }
       const reg = await registration();
       const sub = await reg.pushManager.getSubscription();
-      setState(sub && Notification.permission === "granted" ? "on" : "off");
+      const on = !!sub && Notification.permission === "granted";
+      if (on) {
+        const saved = await getReminderTime(sub.endpoint);
+        if (saved) setTime(saved);
+      }
+      setState(on ? "on" : "off");
     })()
       .catch(() => setState("unsupported"))
       .finally(() => clearTimeout(timer));
@@ -60,14 +68,17 @@ export function ReminderToggle() {
           applicationServerKey: toKey(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
         }));
       const json = sub.toJSON();
-      const r = await saveSubscription({
-        endpoint: sub.endpoint,
-        p256dh: json.keys!.p256dh,
-        auth: json.keys!.auth,
-      });
+      const r = await saveSubscription(
+        {
+          endpoint: sub.endpoint,
+          p256dh: json.keys!.p256dh,
+          auth: json.keys!.auth,
+        },
+        time,
+      );
       if (r.ok) {
         setState("on");
-        setMessage({ tone: "done", text: "알림을 켰어요. 매일 아침 10시에 알려 드릴게요." });
+        setMessage({ tone: "done", text: `알림을 켰어요. 매일 ${formatRemindTime(time)}에 알려 드릴게요.` });
       } else setMessage({ tone: "error", text: r.message });
     });
   }
@@ -86,6 +97,25 @@ export function ReminderToggle() {
     });
   }
 
+  // 30분 일찍(-1) · 늦게(+1). 켜져 있으면 바로 저장해요.
+  function move(dir: 1 | -1) {
+    const before = time;
+    const next = stepRemindTime(time, dir);
+    if (next === before) return;
+    setTime(next);
+    setMessage(null);
+    if (state !== "on") return;
+    startSavingTime(async () => {
+      const sub = await (await registration()).pushManager.getSubscription();
+      const r = sub ? await setReminderTime(sub.endpoint, next) : { ok: false as const, message: "먼저 알림을 켜 주세요." };
+      if (r.ok) setMessage({ tone: "done", text: `${formatRemindTime(next)}${next.endsWith(":30") ? "으로" : "로"} 바꿨어요.` });
+      else {
+        setTime(before);
+        setMessage({ tone: "error", text: r.message });
+      }
+    });
+  }
+
   function test() {
     setMessage(null);
     startTransition(async () => {
@@ -99,7 +129,7 @@ export function ReminderToggle() {
     <section className="flex flex-col gap-md rounded-card border-2 border-border bg-surface p-md">
       <div className="flex items-center justify-between gap-md">
         <div>
-          <p className="text-title font-bold">⏰ 매일 아침 10시 알림</p>
+          <p className="text-title font-bold">⏰ 매일 혈압 알림</p>
           <p className="text-caption text-muted-foreground">
             {state === "loading"
               ? "알림을 받을 수 있는지 확인하고 있어요…"
@@ -121,6 +151,22 @@ export function ReminderToggle() {
           알림이 막혀 있어요. 주소창 왼쪽 자물쇠 → 권한 → 알림을 &lsquo;허용&rsquo;으로 바꾼 뒤 다시 열어 주세요.
         </Notice>
       )}
+      {(state === "off" || state === "on") && (
+        <div className="flex flex-col gap-sm">
+          <p className="text-body">
+            매일 <b className="text-primary">{formatRemindTime(time)}</b>에 알려 드려요
+          </p>
+          <div className="grid grid-cols-2 gap-sm">
+            <Button variant="secondary" size="sm" onClick={() => move(-1)} disabled={savingTime || isEarliest(time)}>
+              ◀ 30분 일찍
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => move(1)} disabled={savingTime || isLatest(time)}>
+              30분 늦게 ▶
+            </Button>
+          </div>
+        </div>
+      )}
+
       {state === "off" && (
         <Button variant="outline" onClick={turnOn} disabled={pending}>
           {pending ? "켜는 중…" : "알림 켜기"}
