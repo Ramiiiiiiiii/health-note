@@ -91,7 +91,7 @@ export function Keypad() {
   if (step === "confirm") {
     return (
       <div className="flex flex-col gap-md">
-        <p className="px-sm text-title font-bold">이 숫자가 맞나요?</p>
+        <h1 className="px-sm text-headline font-bold">이 숫자가 맞나요?</h1>
         <div className="flex flex-col gap-1 rounded-card bg-surface p-lg">
           <p className="text-caption text-muted-foreground">위 숫자 / 아래 숫자</p>
           <p className="text-display font-bold tabular-nums">
@@ -126,10 +126,10 @@ export function Keypad() {
         ))}
       </ol>
 
-      <p className="px-sm pt-sm text-title font-bold">{OBJ[step]} 눌러 주세요</p>
+      <h1 className="px-sm text-headline font-bold">{OBJ[step]} 눌러 주세요</h1>
       <p
         aria-live="polite"
-        className={`flex h-28 items-center justify-center rounded-card bg-surface text-display font-bold tabular-nums ring-inset ${value ? "ring-[3px] ring-primary" : ""}`}
+        className={`flex h-20 items-center justify-center rounded-card bg-surface text-display font-bold tabular-nums ring-inset ${value ? "ring-[3px] ring-primary" : ""}`}
       >
         {value || <span className="text-muted-foreground/50">0</span>}
       </p>

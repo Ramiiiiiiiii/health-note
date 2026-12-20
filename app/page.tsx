@@ -4,12 +4,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Bell, CalendarDays, Check, ChartLine } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "./login/actions";
 import { addDays, kstDateKey, kstHour, period, todayRange, weekRange } from "@/lib/time";
-import { formatRemindTime } from "@/lib/remind-time";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { BottomCTA, Screen } from "@/components/page-header";
-import { ListRow, Panel } from "@/components/list-row";
+import { MenuTile, Panel } from "@/components/list-row";
 
 export default function Home() {
   return (
@@ -75,106 +73,80 @@ async function HomeContent() {
   const days = new Set((weekRecords ?? []).map((r) => kstDateKey(new Date(r.measured_at))));
   const doneToday = days.has(today.key);
   const tookMedToday = (medToday ?? []).length > 0;
-  const remind = subs?.[0]?.remind_time ? `매일 ${formatRemindTime(String(subs[0].remind_time).slice(0, 5))}` : "꺼져 있어요";
+  const remindOn = Boolean(subs?.[0]);
 
   // 카카오로 들어오면 이메일이 없어서 카카오 닉네임을 보여 줘요.
   const meta = user.user_metadata ?? {};
   const name: string | undefined = meta.name ?? meta.full_name ?? meta.nickname ?? meta.preferred_username;
 
   return (
-    <Screen bottomCta>
-      <header className="px-sm pt-xl pb-sm">
+    <Screen>
+      <header className="px-sm pt-sm">
         <p className="text-body text-muted-foreground">
           {name ? `${name}님, ` : ""}
           {greeting(now)}
         </p>
-        <h1 className="mt-1 text-headline font-bold">
-          {doneToday ? (
-            <>
-              오늘 혈압 기록,
-              <br />잘 끝내셨어요
-            </>
-          ) : (
-            <>
-              오늘 혈압을
-              <br />
-              아직 안 쟀어요
-            </>
-          )}
-        </h1>
+        <h1 className="mt-1 text-headline font-bold">{doneToday ? "오늘 혈압 기록, 잘 끝내셨어요" : "오늘 혈압을 아직 안 쟀어요"}</h1>
       </header>
 
-      {/* 가장 최근 혈압 */}
-      <Panel>
+      {/* 가장 최근 혈압 + 이번 주 요일 체크를 한 카드에 */}
+      <Panel className="flex flex-col gap-md">
         {last ? (
-          <>
+          <div>
             <p className="text-caption text-muted-foreground">
               {doneToday ? "오늘 잰 혈압" : "지난번 혈압"} · {whenLabel(new Date(last.measured_at), today.key)}
             </p>
-            <p className="mt-1 flex items-baseline gap-sm">
-              <span className="text-[56px] leading-tight font-bold tracking-[-0.035em] tabular-nums">
+            <p className="flex items-baseline gap-sm whitespace-nowrap">
+              <span className="text-[44px] leading-tight font-bold tracking-[-0.03em] tabular-nums">
                 {last.systolic} / {last.diastolic}
               </span>
-              <span className="text-body font-medium text-muted-foreground">mmHg</span>
+              <span className="text-caption font-medium text-muted-foreground">mmHg</span>
             </p>
-          </>
+          </div>
         ) : (
-          <>
-            <p className="text-caption text-muted-foreground">아직 기록이 없어요</p>
-            <p className="mt-1 text-title font-bold">아래 버튼으로 첫 혈압을 적어 볼까요?</p>
-          </>
+          <p className="text-body font-semibold">아래 버튼으로 첫 혈압을 적어 볼까요?</p>
         )}
         {tookMedToday && (
-          <span className="mt-md inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-md py-1.5 text-caption font-semibold text-primary-strong">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-md py-1 text-caption font-semibold text-primary-strong">
             <Check aria-hidden className="size-5" strokeWidth={2.6} />
             오늘 약도 챙겨 드셨어요
           </span>
         )}
+
+        <div className="border-t border-border pt-md">
+          <p className="text-caption text-muted-foreground">
+            이번 주 <b className="text-foreground">{days.size}일</b> 기록했어요
+          </p>
+          <ol className="mt-sm grid grid-cols-7 gap-1" aria-label="이번 주 기록">
+            {week.days.map((key, i) => {
+              const isToday = key === today.key;
+              const done = days.has(key);
+              const future = key > today.key;
+              return (
+                <li key={key} className="flex flex-col items-center gap-1">
+                  <span
+                    className={`grid size-9 place-items-center rounded-full ${
+                      done ? "bg-primary text-primary-foreground" : isToday ? "bg-surface ring-[3px] ring-primary ring-inset" : "bg-muted"
+                    } ${future ? "opacity-50" : ""}`}
+                  >
+                    {done && <Check aria-hidden className="size-5" strokeWidth={3} />}
+                  </span>
+                  <span className={`text-caption ${isToday ? "font-bold text-primary-strong" : "text-muted-foreground"}`}>
+                    {isToday ? "오늘" : WEEKDAY[i]}
+                    <span className="sr-only">{done ? " 기록함" : " 기록 없음"}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </Panel>
 
-      {/* 이번 주: 요일마다 기록했으면 체크 */}
-      <Panel>
-        <p className="text-body">
-          이번 주 <b>{days.size}일</b> 기록했어요
-        </p>
-        <ol className="mt-md flex justify-between" aria-label="이번 주 기록">
-          {week.days.map((key, i) => {
-            const isToday = key === today.key;
-            const done = days.has(key);
-            const future = key > today.key;
-            return (
-              <li key={key} className="flex flex-col items-center gap-sm">
-                <span
-                  className={`grid size-10 place-items-center rounded-full ${
-                    done ? "bg-primary text-primary-foreground" : isToday ? "bg-surface ring-[3px] ring-primary ring-inset" : "bg-muted"
-                  } ${future ? "opacity-50" : ""}`}
-                >
-                  {done && <Check aria-hidden className="size-5" strokeWidth={3} />}
-                </span>
-                <span className={`text-caption ${isToday ? "font-bold text-primary-strong" : "text-muted-foreground"}`}>
-                  {isToday ? "오늘" : WEEKDAY[i]}
-                  <span className="sr-only">{done ? " 기록함" : " 기록 없음"}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </Panel>
-
-      <Panel className="py-sm">
-        <ListRow href="/history" icon={ChartLine} label="이번 주 기록" />
-        <ListRow href="/monthly" icon={CalendarDays} tint="green" label="월별 정리" />
-        <ListRow href="/reminder" icon={Bell} tint="orange" label="혈압 알림" value={remind} />
-      </Panel>
-
-      <footer className="flex items-center justify-between px-sm pt-sm">
-        <p className="text-caption text-muted-foreground">{user.email ?? (name ? `카카오 · ${name}` : "카카오로 로그인")}</p>
-        <form action={signOut}>
-          <Button type="submit" variant="ghost" size="sm">
-            로그아웃
-          </Button>
-        </form>
-      </footer>
+      <nav className="grid grid-cols-3 gap-sm" aria-label="메뉴">
+        <MenuTile href="/history" icon={ChartLine} label="이번 주" />
+        <MenuTile href="/monthly" icon={CalendarDays} tint="green" label="월별" />
+        <MenuTile href="/reminder" icon={Bell} tint="orange" label={remindOn ? "알림 켜짐" : "알림"} />
+      </nav>
 
       <BottomCTA>
         <Link href="/record" className={buttonVariants()}>

@@ -18,7 +18,7 @@ const buttonVariants = cva(
         default: "min-h-[68px] px-lg py-md text-title",
         lg: "min-h-24 px-lg py-lg text-headline",
         sm: "min-h-tap px-md py-sm text-body",
-        key: "min-h-20 text-headline tabular-nums",
+        key: "min-h-[68px] text-headline tabular-nums",
       },
     },
     defaultVariants: {

@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Notice } from "@/components/notice";
-import { BottomCTA } from "@/components/page-header";
 import { getReminderTime, removeSubscription, saveSubscription, sendTestPush, setReminderTime } from "@/app/reminder/actions";
 import { DEFAULT_REMIND_TIME, formatRemindTime, isEarliest, isLatest, stepRemindTime } from "@/lib/remind-time";
 
@@ -164,7 +163,7 @@ export function ReminderToggle() {
 
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-      <BottomCTA>
+      <div className="flex flex-col gap-sm">
         {state === "off" && (
           <Button onClick={turnOn} disabled={pending}>
             {pending ? "켜는 중…" : "알림 켜기"}
@@ -180,7 +179,7 @@ export function ReminderToggle() {
             </Button>
           </>
         )}
-      </BottomCTA>
+      </div>
     </div>
   );
 }
