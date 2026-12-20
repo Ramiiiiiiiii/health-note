@@ -6,6 +6,7 @@ import { uploadBloodPressurePhoto } from "./photo-actions";
 import { AfterSave } from "./after-save";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
+import { BackLink } from "@/components/page-header";
 import { Camera, CircleCheck, Delete } from "lucide-react";
 
 type Step = "systolic" | "diastolic" | "pulse" | "confirm" | "saved";
@@ -134,15 +135,19 @@ export function Keypad() {
 
   if (step === "saved") {
     return (
-      <AfterSave
-        summary={`${values.systolic} / ${values.diastolic}${values.pulse ? ` · 맥박 ${values.pulse}` : ""}`}
-      />
+      <div className="flex flex-col gap-md">
+        <BackLink />
+        <AfterSave
+          summary={`${values.systolic} / ${values.diastolic}${values.pulse ? ` · 맥박 ${values.pulse}` : ""}`}
+        />
+      </div>
     );
   }
 
   if (reading && photo) {
     return (
       <div className="flex flex-col gap-md">
+        <BackLink />
         <h1 className="px-sm text-headline font-bold">사진을 저장하고 있어요…</h1>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.preview} alt="찍은 혈압계 사진" className="max-h-80 w-full rounded-card bg-surface object-contain" />
@@ -154,6 +159,7 @@ export function Keypad() {
   if (step === "confirm") {
     return (
       <div className="flex flex-col gap-md">
+        <BackLink />
         <h1 className="px-sm text-headline font-bold">이 숫자가 맞나요?</h1>
         <div className="flex items-center gap-md rounded-card bg-surface p-lg">
           {photo && (
@@ -181,8 +187,32 @@ export function Keypad() {
 
   const done = (["systolic", "diastolic", "pulse"] as const).indexOf(step);
 
+  // 맨 윗줄: 왼쪽 "‹ 처음으로", 오른쪽 사진 버튼 (아래쪽은 휴대폰에서 잘려서 위로 올림)
+  const topRow = (
+    <div className="flex items-center justify-between">
+      <BackLink />
+      <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
+      {photo?.path ? (
+        <span className="flex min-h-tap items-center gap-1 rounded-full bg-primary-soft px-md text-body font-semibold text-primary-strong">
+          <CircleCheck aria-hidden className="size-6" strokeWidth={2.2} />
+          사진 저장됨
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          className="flex min-h-tap items-center gap-1 rounded-full bg-primary-soft px-md text-body font-semibold text-primary-strong active:bg-primary-soft/70"
+        >
+          <Camera aria-hidden className="size-6" strokeWidth={2.2} />
+          사진 찍기
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-md">
+      {topRow}
       {/* 순서: 위 숫자 → 아래 숫자 → 맥박. 지나온 칸엔 넣은 숫자를 보여 줘요 */}
       <ol aria-label="입력 순서" className="grid grid-cols-3 gap-sm px-sm">
         {(["systolic", "diastolic", "pulse"] as const).map((k, i) => (
@@ -221,22 +251,6 @@ export function Keypad() {
           다음
         </Button>
       </div>
-
-      {step === "systolic" && !value && !photo?.path && (
-        <>
-          <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
-          <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
-            <Camera aria-hidden className="size-6" strokeWidth={2.2} />
-            혈압계 사진도 같이 남기기
-          </Button>
-        </>
-      )}
-      {photo?.path && step !== "pulse" && (
-        <p className="flex min-h-tap items-center justify-center gap-sm rounded-button bg-primary-soft text-body font-semibold text-primary-strong">
-          <CircleCheck aria-hidden className="size-6" strokeWidth={2.2} />
-          사진 저장했어요 · 숫자를 눌러 주세요
-        </p>
-      )}
 
       {step === "pulse" && (
         <Button variant="ghost" className="bg-muted text-foreground" onClick={skipPulse}>
