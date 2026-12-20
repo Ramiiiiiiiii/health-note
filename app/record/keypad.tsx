@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from "react";
 import { saveBloodPressure } from "./actions";
+import { updateRecord } from "../history/actions";
+import { useRouter } from "next/navigation";
 import { uploadBloodPressurePhoto } from "./photo-actions";
 import { AfterSave } from "./after-save";
 import { Button } from "@/components/ui/button";
@@ -40,7 +42,11 @@ async function shrink(file: File): Promise<Blob> {
   );
 }
 
-export function Keypad() {
+// edit가 있으면 "고치기" 모드: 사진 버튼 없이 숫자만 다시 누르고, 저장하면 이번 주 기록으로 돌아가요
+export type EditTarget = { id: string; systolic: number; diastolic: number; pulse: number | null; when: string };
+
+export function Keypad({ edit }: { edit?: EditTarget } = {}) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>("systolic");
   const [value, setValue] = useState("");
   const [values, setValues] = useState<{
@@ -105,6 +111,18 @@ export function Keypad() {
   }
 
   function save() {
+    if (edit) {
+      startTransition(async () => {
+        const result = await updateRecord(edit.id, {
+          systolic: values.systolic!,
+          diastolic: values.diastolic!,
+          pulse: values.pulse ?? null,
+        });
+        if (result.ok) router.push("/history");
+        else setMessage(result.message);
+      });
+      return;
+    }
     startTransition(async () => {
       const result = await saveBloodPressure({
         systolic: values.systolic!,
@@ -160,7 +178,7 @@ export function Keypad() {
     return (
       <div className="flex flex-col gap-md">
         <BackLink />
-        <h1 className="px-sm text-headline font-bold">이 숫자가 맞나요?</h1>
+        <h1 className="px-sm text-headline font-bold">{edit ? "이 숫자로 고칠까요?" : "이 숫자가 맞나요?"}</h1>
         <div className="flex items-center gap-md rounded-card bg-surface p-lg">
           {photo && (
             /* eslint-disable-next-line @next/next/no-img-element */
@@ -176,7 +194,7 @@ export function Keypad() {
         </div>
         {message && <Notice tone="error">{message}</Notice>}
         <Button className="mt-md" onClick={save} disabled={pending}>
-          {pending ? "저장 중…" : "저장하기"}
+          {pending ? "저장 중…" : edit ? "고쳐서 저장하기" : "저장하기"}
         </Button>
         <Button variant="ghost" className="bg-muted text-foreground" onClick={photo ? fix : restart}>
           {photo ? "숫자 다시 누르기" : "처음부터 다시 입력"}
@@ -192,7 +210,11 @@ export function Keypad() {
     <div className="flex items-center justify-between">
       <BackLink />
       <input ref={fileInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
-      {photo?.path ? (
+      {edit ? (
+        <span className="flex min-h-tap items-center rounded-full bg-muted px-md text-body text-muted-foreground tabular-nums">
+          지금 <b className="ml-1 text-foreground">{edit.systolic}/{edit.diastolic}</b>
+        </span>
+      ) : photo?.path ? (
         <span className="flex min-h-tap items-center gap-1 rounded-full bg-primary-soft px-md text-body font-semibold text-primary-strong">
           <CircleCheck aria-hidden className="size-6" strokeWidth={2.2} />
           사진 저장됨

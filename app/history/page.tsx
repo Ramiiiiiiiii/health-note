@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { kstDateKey, period, shortLabel, weekRange } from "@/lib/time";
 import { BpChart, ChartLegend, type ChartPoint } from "@/components/bp-chart";
 import { DeleteButton } from "./delete-button";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader, Screen } from "@/components/page-header";
@@ -135,7 +137,7 @@ async function HistoryContent() {
 
       {records.length > 0 && (
         <section className="flex flex-col gap-md">
-          <h2 className="px-sm pt-md text-title font-bold">잘못 넣은 기록 지우기</h2>
+          <h2 className="px-sm pt-md text-title font-bold">기록 고치기 · 지우기</h2>
           {[...records].reverse().map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-md rounded-card bg-surface p-lg">
               <span className="tabular-nums">
@@ -156,7 +158,12 @@ async function HistoryContent() {
                   </a>
                 )}
               </span>
-              <DeleteButton id={r.id} />
+              <div className="flex shrink-0 flex-col gap-sm">
+                <Link href={`/history/${r.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  고치기
+                </Link>
+                <DeleteButton id={r.id} />
+              </div>
             </div>
           ))}
         </section>
