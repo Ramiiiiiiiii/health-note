@@ -35,12 +35,15 @@ async function HomeContent() {
     .lt("measured_at", week.end.toISOString());
   const days = new Set((records ?? []).map((r) => kstDateKey(new Date(r.measured_at))));
   const doneToday = days.has(today.key);
+  // 카카오로 들어오면 이메일이 없어서 카카오 닉네임을 보여 줘요.
+  const meta = user.user_metadata ?? {};
+  const name: string | undefined = meta.name ?? meta.full_name ?? meta.nickname ?? meta.preferred_username;
 
   return (
     <Screen>
       <header>
         <p className="text-caption text-muted-foreground">내 건강 노트</p>
-        <h1 className="text-headline font-bold">안녕하세요</h1>
+        <h1 className="text-headline font-bold">{name ? `${name}님, 안녕하세요` : "안녕하세요"}</h1>
       </header>
 
       <section
@@ -73,7 +76,7 @@ async function HomeContent() {
       <ReminderToggle />
 
       <footer className="mt-auto flex flex-col items-center gap-sm">
-        <p className="text-caption text-muted-foreground">{user.email}</p>
+        <p className="text-caption text-muted-foreground">{user.email ?? (name ? `카카오 · ${name}` : "카카오로 로그인")}</p>
         <form action={signOut} className="w-full">
           <Button type="submit" variant="ghost" size="sm" className="w-full">
             로그아웃

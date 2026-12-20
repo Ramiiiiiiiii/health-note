@@ -32,6 +32,22 @@ export async function sendLoginLink(formData: FormData) {
   redirect("/login?sent=1");
 }
 
+// 카카오로 시작하기: 카카오 로그인 화면으로 보냈다가, 끝나면 /auth/callback으로 돌아와요.
+// 이메일은 받지 않아요 (카카오 비즈 앱이 아니면 이메일 동의를 받을 수 없어요). 닉네임만 받아요.
+export async function signInWithKakao() {
+  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "kakao",
+    options: { redirectTo: `${origin}/auth/callback`, scopes: "profile_nickname profile_image" },
+  });
+  if (error || !data.url) {
+    console.error("카카오 로그인 시작 실패:", error?.status, error?.code, error?.message);
+    redirect("/login?error=kakao");
+  }
+  redirect(data.url);
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
