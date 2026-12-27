@@ -16,6 +16,13 @@ export const REMIND_MESSAGE = {
   url: "/record",
 };
 
+// 1시간 뒤에도 기록이 없을 때 한 번 더
+export const REMIND_AGAIN_MESSAGE = {
+  title: "아직 혈압을 안 쟀어요 🩺",
+  body: "지금 재도 괜찮아요. 눌러서 바로 기록해 주세요.",
+  url: "/record",
+};
+
 // 결과: "ok" 보냄 · "gone" 더 이상 못 받는 휴대폰(지워야 함) · "fail" 잠깐 실패
 export async function sendPush(sub: Sub, message = REMIND_MESSAGE): Promise<"ok" | "gone" | "fail"> {
   try {

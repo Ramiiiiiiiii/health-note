@@ -140,7 +140,7 @@ export function ReminderToggle() {
       <section className="flex flex-col gap-md rounded-card bg-surface p-lg">
         <div>
           <p className="text-caption text-muted-foreground">
-            {state === "on" ? "매일 이 시간에 알려 드려요" : state === "loading" ? "확인하고 있어요…" : "알림이 꺼져 있어요"}
+            {state === "on" ? "안 재면 1시간 뒤에 또 알려 드려요" : state === "loading" ? "확인하고 있어요…" : "알림이 꺼져 있어요"}
           </p>
           <p className="text-[40px] leading-tight font-bold tracking-[-0.03em] tabular-nums">{formatRemindTime(time)}</p>
         </div>
